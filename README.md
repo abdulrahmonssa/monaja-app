@@ -1,45 +1,56 @@
-# مناجاة — Munajat
+# Munajat
 
-منصة عربية أولًا باسم «مناجاة» لاستعراض الأدعية الإسلامية، تصنيفها حسب الموضوع والمناسبة، البحث فيها، حفظها محليًا في المفضلة، وتحويلها إلى صور PNG قابلة للمشاركة.
+Munajat is an Arabic-first Islamic dua platform for browsing duas by topic and occasion, searching them, saving them locally as favorites, reading verified guidance about dua acceptance, and turning duas into shareable PNG images.
 
-الحالة الحالية: **المحتوى العام ومولد الصور يعملان محليًا**. عند عدم وجود `DATABASE_URL` يستخدم الموقع نسخة محلية نظيفة مستوردة من open-azkar حتى تبقى الصفحات العامة قابلة للتطوير والاختبار. لوحة الإدارة ما زالت هيكلًا محميًا لمرحلة لاحقة وليست نظام CRUD فعّالًا بعد.
+The public app currently works locally with a validated fallback dataset imported from open-azkar when `DATABASE_URL` is not configured. The admin area is still a planning placeholder and is not a functional CRUD dashboard yet.
 
-## ما الذي يعمل الآن؟
+## Features
 
-- هوية نظيفة باسم «مناجاة» مع شعار monogram لحرف ميم مستخدم في الموقع والـ favicon وأيقونة Apple.
-- الصفحة الرئيسية مع Hero هادئ، وبطاقة مواقيت صلاة عائمة تعتمد Aladhan API مع كاش محلي للعمل دون اتصال، ودعاء مختار عشوائيًا في كل تحميل، وستة تصنيفات فقط مع إتاحة الباقي في صفحة التصنيفات.
-- إعداد PWA بملف manifest وأيقونات وService Worker يخزن الصفحات والأصول التي تم تحميلها للاستخدام دون اتصال.
-- صفحة `/duas` مع بحث وفلاتر وترقيم صفحات.
-- صفحات تفاصيل الأدعية مع النسخ والمشاركة والمفضلة وإنشاء صورة وأدعية مشابهة.
-- صفحات التصنيفات والمناسبات وترقيمها، مع عرض الأدعية المتعددة في masonry grid متجاوب بدل الشبكة العادية.
-- صفحة موثقة `/dua-barriers` بعنوان «موانع إجابة الدعاء» تعرض تسعة موانع رئيسية مع أدلة من القرآن والسنة، والمراجع، وخطوات مراجعة عملية، وتنبيه واضح بأن تأخر تحقق المطلوب ليس دائمًا ردًا للدعاء.
-- مولد صور `/create` مع:
-  - نص عربي مخصص أو نص دعاء جاهز.
-  - خلفية جاهزة WebP أو صورة يرفعها المستخدم من جهازه أو لون واحد أو تدرج مخصص بلونين وزاوية.
-  - مقاسات `1080×1080` و`1080×1350` و`1080×1920`.
-  - خطوط Amiri وNoto Naskh Arabic وCairo.
-  - لون النص والحجم والمحاذاة وإظهار/إخفاء رابط الصفحة الحالي.
-  - تنزيل PNG بنفس المقاس المطلوب.
-  - مشاركة الصورة عند دعم المتصفح، مع تنزيلها كبديل.
-  - أزرار التنزيل والمشاركة مباشرة أسفل المعاينة.
-- مفضلة محلية باستخدام `localStorage` دون حسابات.
-- مكون Select مخصص وموحّد بدل عناصر `select` الأصلية، مع دعم لوحة المفاتيح وحقول hidden للنماذج.
-- Scrollbar مخصص وخفيف في التطبيق كاملًا، وسلوك hover واضح للتنقل والأزرار.
-- `sitemap.xml` ديناميكي من المحتوى الحالي.
-- استيراد وتنظيف 102 نصًا من ملفات الأدعية/الرقية في open-azkar.
+- Clean Munajat brand identity with an Arabic-meem monogram, favicon, Apple icon, and reusable brand assets.
+- Calm Arabic RTL home page with:
+  - a random featured dua on every visit,
+  - a floating prayer-times card powered by the Aladhan API,
+  - local caching for prayer times,
+  - six featured categories.
+- Progressive Web App support:
+  - Arabic RTL manifest,
+  - installable app metadata,
+  - production service worker,
+  - runtime caching for visited pages, static assets, and prayer-times responses.
+- `/duas` with search, filters, and pagination.
+- Dua details pages with copy, share, favorite, image-generation links, and similar duas.
+- Category and occasion pages with responsive masonry layouts.
+- `/dua-barriers`, a carefully sourced Arabic guide to nine barriers to dua acceptance with Quran/Sunnah references and practical reflections.
+- `/favorites` using browser `localStorage` only; no accounts are required.
+- Image generator at `/create` with:
+  - custom Arabic text or a selected dua,
+  - predefined WebP backgrounds,
+  - user-uploaded device images,
+  - solid colors,
+  - custom two-color gradients,
+  - `1080×1080`, `1080×1350`, and `1080×1920` sizes,
+  - Amiri, Noto Naskh Arabic, and Cairo fonts,
+  - text size, color, and alignment controls,
+  - optional current-page-link branding,
+  - PNG download and Web Share API support.
+- Custom accessible Select component used instead of native selects.
+- Custom scrollbar, readable navigation states, and consistent pointer behavior.
+- Dynamic sitemap generated from current content.
+- 102 imported and validated content entries from open-azkar.
 
-## التقنية
+## Tech stack
 
-- Next.js App Router بدون مجلد `src`.
-- TypeScript بوضع `strict`.
-- Tailwind CSS v4 بالتهيئة الحديثة المعتمدة على CSS.
-- PostgreSQL + Neon.
-- Drizzle ORM + Drizzle Kit migrations.
-- Lucide React للأيقونات.
-- html-to-image لتوليد PNG داخل المتصفح.
-- sharp فقط كأداة تطوير لتوليد خلفيات WebP المحلية.
+- Next.js App Router without a `src` directory
+- React
+- Strict TypeScript
+- Tailwind CSS v4 using the CSS-first configuration
+- PostgreSQL / Neon
+- Drizzle ORM and Drizzle Kit migrations
+- Lucide React
+- html-to-image
+- sharp for local asset generation only
 
-## التشغيل المحلي
+## Local development
 
 ```bash
 npm install
@@ -47,101 +58,95 @@ cp .env.example .env.local
 npm run dev
 ```
 
-ثم افتح `http://localhost:3000`.
+Then open:
 
-> على Windows يمكن نسخ الملف يدويًا إذا لم يعمل `cp` في الطرفية المستخدمة.
+```text
+http://localhost:3000
+```
 
-## إعداد قاعدة البيانات
+On Windows, copy `.env.example` manually if `cp` is unavailable in your terminal.
 
-التطبيق يعمل بدون قاعدة بيانات في وضع التطوير باستخدام المحتوى المحلي المستورد، لكن وضع الإنتاج الحقيقي يحتاج PostgreSQL/Neon.
+## Database setup
 
-1. أنشئ مشروعًا في Neon أو استخدم PostgreSQL محليًا.
-2. ضع سلسلة الاتصال في `DATABASE_URL` داخل `.env.local`.
-3. شغّل الترحيلات:
+The app can run without a database during development by using the validated local imported-content fallback. Production database usage requires PostgreSQL or Neon.
+
+1. Create a Neon project or use a local PostgreSQL database.
+2. Add the connection string as `DATABASE_URL` in `.env.local`.
+3. Run migrations:
 
 ```bash
 npm run db:migrate
 ```
 
-4. أدخل التصنيفات والمناسبات والأدعية المستوردة:
+4. Seed or update the imported content:
 
 ```bash
 npm run db:seed
 ```
 
-البذر idempotent باستخدام `externalId`: إعادة تشغيله تحدّث الأدعية المستوردة وتعيد بناء علاقاتها بدل تكرارها.
+Seeding is idempotent through stable `externalId` values. Re-running it updates imported duas and rebuilds their relationships instead of duplicating them.
 
-لا تنشئ بيانات البذر حساب مدير. يجب تنفيذ المصادقة وإنشاء حساب الإدارة بكلمة مرور مشفرة في مرحلة لوحة التحكم.
+The seed does not create an admin account. Secure authentication and admin CRUD must be implemented before the dashboard is considered functional.
 
-## مصدر المحتوى المستورد
+## Imported content source
 
-المصدر: [ModatherAli/open-azkar](https://github.com/ModatherAli/open-azkar) — رخصة CC0 1.0.
+Source: [ModatherAli/open-azkar](https://github.com/ModatherAli/open-azkar), licensed under CC0 1.0.
 
-الملفات المستخدمة حاليًا:
+Currently used files:
 
 - `2_quraan_ad3yah.json`
 - `3_sunnah_ad3yah.json`
 - `4_ruqiya.json`
 
-ملفات الأذكار اليومية وأسماء الله الحسنى لم تُستورد لأنها تحتاج نموذج محتوى ومراجعة منفصلين. التفاصيل موجودة في `data/open-azkar/README.md`.
+Daily adhkar and Asma ul-Husna files are not imported yet because they need separate content modeling and editorial review. More details are documented in `data/open-azkar/README.md`.
 
-التنظيف الآلي يتضمن إزالة zero-width characters والتطويل/التطبيع الهامشي للمسافات، مع إنشاء slugs و`externalId` ثابتة وتصنيفات موضوعية أولية. هذا لا يغني عن **مراجعة شرعية وتحريرية للنصوص والمصادر قبل النشر النهائي**.
+Automated cleaning removes zero-width characters, tatweel, and excess whitespace while generating stable slugs, IDs, and initial topic assignments. This does not replace the required Islamic/editorial verification of every text and source before production publication.
 
-## أوامر مهمة
+## Useful commands
 
-| الأمر | الوظيفة |
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | تشغيل خادم التطوير |
-| `npm run build` | بناء الإنتاج |
-| `npm run start` | تشغيل بناء الإنتاج |
-| `npm run lint` | فحص ESLint |
-| `npm run typecheck` | فحص TypeScript |
-| `npm run content:validate` | التحقق من سلامة المحتوى المستورد |
-| `npm run assets:generate` | إعادة توليد خلفيات WebP باستخدام sharp |
-| `npm run db:generate` | توليد ترحيل Drizzle من المخطط |
-| `npm run db:migrate` | تطبيق الترحيلات على قاعدة البيانات |
-| `npm run db:seed` | استيراد/تحديث محتوى open-azkar في قاعدة البيانات |
-| `npm run db:studio` | فتح Drizzle Studio |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Start the production build |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run TypeScript validation |
+| `npm run content:validate` | Validate imported content |
+| `npm run assets:generate` | Regenerate WebP backgrounds with sharp |
+| `npm run db:generate` | Generate a Drizzle migration from the schema |
+| `npm run db:migrate` | Apply database migrations |
+| `npm run db:seed` | Import or update open-azkar content |
+| `npm run db:studio` | Open Drizzle Studio |
 
-## بنية المشروع
+## Project structure
 
 ```text
-app/                  صفحات App Router وملفات SEO ومعالجة الأخطاء
-components/           مكونات واجهة قابلة لإعادة الاستخدام
-data/open-azkar/      لقطة JSON المصدرية الموثقة من open-azkar
-lib/import/           تنظيف وتصنيف وتحقق محتوى open-azkar
-lib/data/             بيانات التصنيفات والخلفيات والمحتوى التحريري والمحتوى المحلي fallback
-server/db/            اتصال قاعدة البيانات والمخطط والبذر
-server/queries/       استعلامات server-only مستقلة عن الواجهة
-drizzle/              ترحيلات SQL ولقطات Drizzle
-public/backgrounds/   أصول خلفيات WebP لمولد الصور
-public/brand/         أصول شعار مناجاة SVG/PNG
-scripts/              تحقق المحتوى وتوليد الخلفيات
+app/                  App Router pages, metadata files, error states, and PWA manifest
+components/           Reusable UI, layout, dua, image-editor, home, and PWA components
+data/open-azkar/      Documented source JSON snapshot from open-azkar
+lib/import/           open-azkar cleaning, classification, and validation logic
+lib/data/             Taxonomy, editorial content, backgrounds, and local fallback content
+server/db/            Database connection, schema, and seed logic
+server/queries/       Server-only query modules
+drizzle/              SQL migrations and Drizzle snapshots
+public/backgrounds/   Generated WebP image-generator backgrounds
+public/brand/         Munajat SVG/PNG brand assets
+scripts/              Content validation and asset-generation scripts
 ```
 
-## ملاحظة مهمة عن Tailwind CSS v4
+## Tailwind CSS v4 note
 
-هذا المشروع يستخدم Tailwind v4، لذلك **لا يوجد `tailwind.config.ts` افتراضيًا**. التهيئة موجودة داخل `app/globals.css` باستخدام:
+This project uses Tailwind v4, so there is intentionally no default `tailwind.config.ts`. Configuration lives in `app/globals.css` through:
 
 - `@import "tailwindcss";`
-- `@theme` لتعريف الألوان والخطوط والظلال.
-- `@tailwindcss/postcss` داخل `postcss.config.mjs`.
+- `@theme` tokens for colors, fonts, shadows, and radii
+- `@tailwindcss/postcss` in `postcss.config.mjs`
 
-لا تضف إعدادات Tailwind القديمة إلا إذا ظهرت حاجة واضحة لذلك.
+Do not add legacy Tailwind configuration unless there is a clear need.
 
-## خلفيات مولد الصور
+## Security and editorial notes
 
-الخلفيات الجاهزة الحالية مولدة محليًا وموجودة فعلًا في `public/backgrounds`. كما يستطيع المستخدم اختيار لون واحد أو إنشاء تدرج مخصص مباشرة من صفحة التصميم دون الحاجة إلى ملفات جديدة. يمكن تعديل أصول WebP في `scripts/generate-backgrounds.ts` ثم تشغيل:
-
-```bash
-npm run assets:generate
-```
-
-لا تُخزن الصور الثنائية في PostgreSQL؛ قاعدة البيانات للمحتوى النصي فقط.
-
-## الملاحظات الأمنية والتحريرية
-
-- لا تضع أسرارًا في الشات أو داخل Git؛ استخدم `.env.local` فقط.
-- لم يتم ربط Neon فعليًا في هذه البيئة لأن `DATABASE_URL` غير موجود بعد.
-- `/admin` ليس نظام إدارة فعّالًا حاليًا ولا يجب اعتباره آمنًا أو مكتملًا قبل تنفيذ المصادقة وجلسات الخادم وإجراءات CRUD.
-- `npm audit` قد يعرض 4 تحذيرات moderate في سلسلة تطوير قديمة تابعة لـ drizzle-kit/esbuild. لا تستخدم `npm audit fix --force` لأنه يقترح downgrade كاسرًا لـ drizzle-kit.
+- Never commit `.env`, `.env.local`, tokens, passwords, or connection strings.
+- No real Neon database has been connected in this workspace yet because `DATABASE_URL` is not configured.
+- `/admin` is not a secure or complete management system yet.
+- `npm audit` may report moderate development-only transitive issues in the old drizzle-kit/esbuild dependency chain. Do not run `npm audit fix --force` because npm currently proposes a breaking drizzle-kit downgrade.
