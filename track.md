@@ -67,6 +67,7 @@ Verification completed on 2026-12-10:
 - Browser/HTTP verification for the home redesign confirmed six home category cards versus eight on `/categories`, a full-content-width featured card with only the in-card details action, and eight consecutive `/` responses selecting eight different random featured duas.
 - Browser inspection of the simplified hero confirmed a reduced height, no horizontal overflow at the tested width, no layered decorative preview composition, and a clean editorial quote treatment.
 - Browser inspection of the polished hero copy confirmed the quote remains visible and unchanged, a semantic `h1` is present, the secondary action reads `صمّم صورة دعاء`, and there is no horizontal overflow at mobile width.
+- The prayer-times hydration mismatch was fixed by making the server/client initial state identical and deferring `localStorage` cache restoration until after mount; browser inspection on the development server showed live prayer times with no hydration-error overlay.
 
 Verification completed on 2026-12-11 for prayer times/PWA:
 
@@ -86,7 +87,7 @@ Not yet done / requires user setup:
 - Neon PostgreSQL is connected through `.env.local`; migrations and seed have been applied successfully. The live database currently has 102 duas, 8 categories, 7 occasions, and 140 category relations. Admin users are stored in the database but none have been created yet.
 - Secure admin authentication, protected dashboard, statistics, and CRUD are not implemented.
 - Islamic occasion dates are still nullable placeholders and are not calculated from a Hijri source.
-- A local git repository has been initialized with a clean initial commit; there is no remote configured yet.
+- The repository is public on GitHub at `abdulrahmonssa/monaja-app`; local `main` tracks `origin/main`.
 
 Known tooling note:
 
@@ -94,15 +95,19 @@ Known tooling note:
 
 ## Next up
 
-1. Create a Neon PostgreSQL database and copy `.env.example` to `.env.local`.
-2. Fill `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL` in `.env.local` without sharing secrets in chat.
-3. Run `npm run db:migrate` and `npm run db:seed`.
-4. Smoke-test public pages again with the live database connection.
-5. Perform editorial verification of every dua text and source before production publication.
-6. Decide whether to implement Phase 4 admin authentication/CRUD next or first improve content taxonomy/occasion assignment.
-7. Keep the temporary source clone removed; only the documented JSON snapshot in `data/open-azkar/` is part of the project.
+1. Choose the deployment platform/domain and configure production `DATABASE_URL`, `SESSION_SECRET`, and `NEXT_PUBLIC_SITE_URL` without sharing secrets in chat.
+2. Deploy the production build and smoke-test public pages against the deployed environment.
+3. Perform editorial verification of every dua text and source before production publication.
+4. Decide whether to implement Phase 4 admin authentication/CRUD next or first improve content taxonomy/occasion assignment.
+5. Create the first database-backed admin user with `npm run admin:create` when ready to test that flow.
+6. Keep the temporary source clone removed; only the documented JSON snapshot in `data/open-azkar/` is part of the project.
 
 ## Log
+
+### 2026-12-11 — prayer-times hydration fix
+
+- Fixed the home prayer-times hydration mismatch by removing client-only `localStorage` access from the initial React state. Server and client now render the same loading state first, then cached/fresh prayer data is restored after mount.
+- Rebuilt production, restarted the port-3100 production server, verified the SSR HTML contains the stable loading state, and confirmed in the development browser that prayer times load without a hydration-error overlay.
 
 ### 2026-12-11 — live database and admin-user foundation
 

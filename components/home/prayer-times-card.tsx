@@ -38,16 +38,8 @@ function minutes(value: string) {
 }
 
 export function PrayerTimesCard() {
-  const [data, setData] = useState<PrayerCache | null>(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      return cached ? (JSON.parse(cached) as PrayerCache) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [status, setStatus] = useState(data ? "معروضة من آخر تحميل — تعمل دون اتصال" : "جاري تحميل المواقيت…");
+  const [data, setData] = useState<PrayerCache | null>(null);
+  const [status, setStatus] = useState("جاري تحميل المواقيت…");
   const [isLocating, setIsLocating] = useState(false);
 
   async function loadTimings(query: string, label: string) {
@@ -65,11 +57,23 @@ export function PrayerTimesCard() {
   }
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    let cached: PrayerCache | null = null;
+    try {
+      const stored = localStorage.getItem(cacheKey);
+      cached = stored ? (JSON.parse(stored) as PrayerCache) : null;
+    } catch {
+      cached = null;
+    }
+
+    if (cached) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setData(cached);
+      setStatus("معروضة من آخر تحميل — تعمل دون اتصال");
+    }
+
     loadTimings("timingsByCity?city=Cairo&country=Egypt&method=5", "القاهرة، مصر").catch(() => {
-      setStatus((current) => (data ? current : "تعذر تحديث المواقيت الآن"));
+      setStatus((current) => (cached ? current : "تعذر تحديث المواقيت الآن"));
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function useLocation() {
