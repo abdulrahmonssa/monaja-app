@@ -87,7 +87,6 @@ Not yet done / requires user setup:
 - Migrations and seed have not been applied to a live database.
 - Secure admin authentication, protected dashboard, statistics, and CRUD are not implemented.
 - Islamic occasion dates are still nullable placeholders and are not calculated from a Hijri source.
-- The `.tmp-open-azkar` shallow clone remains locally but is ignored by `.gitignore`; it is not needed by the app and is not part of git history.
 - A local git repository has been initialized with a clean initial commit; there is no remote configured yet.
 
 Known tooling note:
@@ -102,9 +101,13 @@ Known tooling note:
 4. Smoke-test public pages again with the live database connection.
 5. Perform editorial verification of every dua text and source before production publication.
 6. Decide whether to implement Phase 4 admin authentication/CRUD next or first improve content taxonomy/occasion assignment.
-7. If desired, remove the ignored `.tmp-open-azkar` temporary clone manually.
+7. Keep the temporary source clone removed; only the documented JSON snapshot in `data/open-azkar/` is part of the project.
 
 ## Log
+
+### 2026-12-11 — temporary source clone removal
+
+- Deleted the local temporary source clone entirely and removed the now-unneeded ignore rule/references. The repository keeps only the documented source JSON snapshot under `data/open-azkar/`; the temporary clone was never part of git history.
 
 ### 2026-12-11 — custom uploaded image backgrounds
 
@@ -143,7 +146,7 @@ Known tooling note:
 ### 2026-12-11 — local git initialization preparation
 
 - Preserved the user's clean split hero arrangement and removed only an accidental leading blank line from the file.
-- Adjusted `.gitignore` so the standard generated `next-env.d.ts` can be tracked while `tsconfig.tsbuildinfo`, `.next`, `node_modules`, environment files, and `.tmp-open-azkar/` remain excluded. Added `.gitattributes` and normalized text files to LF so the initial history is clean and consistent.
+- Adjusted `.gitignore` so the standard generated `next-env.d.ts` can be tracked while `tsconfig.tsbuildinfo`, `.next`, `node_modules`, environment files, and temporary source clones remain excluded. Added `.gitattributes` and normalized text files to LF so the initial history is clean and consistent.
 - Confirmed no real `.env` file exists in the workspace; only placeholder `.env.example` is present.
 - Reverified lint, typecheck, production build, staged-file exclusions, obvious-secret scan, and `git diff --cached --check` before creating the initial local commit.
 

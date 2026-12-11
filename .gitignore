@@ -28,6 +28,3 @@ pnpm-debug.log*
 Thumbs.db
 .vercel
 *.tsbuildinfo
-
-# temporary source clones
-.tmp-open-azkar/
