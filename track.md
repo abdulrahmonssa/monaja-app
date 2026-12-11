@@ -72,7 +72,7 @@ Verification completed on 2026-12-11 for `/dua-barriers`:
 - `npm run lint` — passed with no errors or warnings.
 - `npm run typecheck` and production `npm run build` — passed; `/dua-barriers` generated as a static route.
 - Production smoke test returned HTTP 200 for `/dua-barriers`, `/`, and confirmed the route exists in `/sitemap.xml`.
-- Browser inspection confirmed nine barrier cards, visible Quran/Sunnah evidence references including Sahih Muslim 1015, navigation/footer discovery links, no horizontal overflow at 870px, and a clean calm visual presentation.
+- Browser inspection confirmed nine barrier cards, visible Quran/Sunnah evidence references including Sahih Muslim 1015, navigation/footer discovery links, no horizontal overflow at 870px, and a clean calm visual presentation. The final reassurance section was rechecked after replacing the conflicting shared-card background with an explicit sage section so the cream text remains readable.
 
 Not yet done / requires user setup:
 
@@ -98,6 +98,12 @@ Known tooling note:
 7. If desired, remove the ignored `.tmp-open-azkar` temporary clone manually.
 
 ## Log
+
+### 2026-12-11 — dua-barriers reassurance contrast fix
+
+- Fixed the final reassurance section on `/dua-barriers`: the shared `Card` base white background conflicted with the intended sage override, leaving cream text effectively invisible on a light card.
+- Replaced that one usage with an explicit semantic `section` carrying the sage background, border, padding, radius, and shadow directly, avoiding unresolved same-property utility conflicts.
+- Reverified lint, typecheck, production build, HTTP 200, and browser contrast/visibility of the final section.
 
 ### 2026-12-11 — dua-acceptance barriers page
 
