@@ -45,6 +45,7 @@ Completed:
 - `/dua-barriers` is a static Arabic editorial page covering nine conservatively framed dua-acceptance barriers with Quran/Sunnah evidence, exact references, grading notes where needed, practical correction guidance, anchor navigation, and a reassurance section against despair. It intentionally omits weak narrations and does not treat sins as automatic permanent rejection.
 - `README.md`, `STACK.md`, `data/open-azkar/README.md`, and `public/backgrounds/README.md` updated.
 - Linting migrated from ESLint to Oxlint `1.96.0` with a typed `oxlint.config.mts`, explicit Next.js/React/React Compiler/TypeScript/import/a11y rule control, warning failure, unused-disable reporting, and a `lint:fix` command. ESLint dependencies/config were removed entirely.
+- Offline-first PWA support now uses separated versioned static/page/data caches, a cached `/api/offline-content` snapshot of all published duas and taxonomies, a searchable `/offline` library, maskable Android icons, app shortcuts, core/static/runtime asset prefetching, visible-link prefetching, offline status messaging, and a user-controlled «تحديث الآن» activation flow. Detail-route shells are intentionally progressive; the full text library is available offline without downloading every detail page at install time.
 
 Verification completed on 2026-12-10:
 
@@ -77,6 +78,15 @@ Verification completed on 2026-12-11 for prayer times/PWA:
 - `/`, `/manifest.webmanifest`, `/sw.js`, and brand icon assets returned HTTP 200.
 - Browser verification showed live Aladhan prayer times, highlighted next prayer, active service worker registration, manifest detection, and cached `/` plus `/duas` for offline reuse.
 
+Verification completed on 2026-12-11 for the enhanced offline/update PWA:
+
+- `npm run lint`, `npm run typecheck`, and production `npm run build` passed; `public/sw.js` also passed a Node syntax check.
+- `/api/offline-content` returned HTTP 200 with 102 duas, 8 categories, 7 occasions, and a generated timestamp.
+- Browser cache inspection after activation showed the three versioned `offline-v2` caches, including dozens of pages/RSC entries, static brand/background/Next.js runtime assets, `/api/offline-content`, and the Aladhan prayer API response.
+- Browser verification confirmed `/offline` renders the saved-library heading, reports 102 of 102 saved duas, and Arabic search for `الرزق` narrows the saved library correctly.
+- Simulated offline browser verification confirmed cached `/duas` remains usable, the offline status message appears, and an unprepared dua detail URL falls back cleanly to `/offline`.
+- Browser verification confirmed the Arabic update prompt appears for a changed service worker; pressing «تحديث الآن» activates it, removes the prompt, and leaves the app controlled with no waiting worker. First-install service-worker activation no longer triggers an unexpected reload.
+
 Verification completed on 2026-12-11 for `/dua-barriers`:
 
 - `npm run lint` — passed with no errors or warnings.
@@ -105,6 +115,15 @@ Known tooling note:
 6. Keep the temporary source clone removed; only the documented JSON snapshot in `data/open-azkar/` is part of the project.
 
 ## Log
+
+### 2026-12-11 — offline-first PWA and update flow
+
+- Expanded the production service worker into separated versioned static/page/data caches with bounded sizes, network-first dynamic content, cache-first immutable assets, normalized RSC cache keys, timeout fallback behavior, and cleanup of older Munajat cache versions.
+- Added `/api/offline-content` as a cached snapshot of all published duas/categories/occasions and `/offline` as a clean searchable offline library so complete dua text remains readable even when a specific route shell is not cached.
+- Added maskable Android icons, manifest shortcuts, offline status messaging, core/static/runtime asset prefetching, discovery taxonomy prefetching, and visible-link prefetching for a cleaner installed mobile experience.
+- Added a user-controlled «تحديث الآن» service-worker activation prompt and fixed first-install activation so it does not unexpectedly reload a new user's initial page.
+- Documented the deliberate offline scope: complete dua texts are in the offline snapshot, while individual detail-route shells are stored progressively instead of forcing all detail HTML onto the device during installation.
+- Reverified lint, typecheck, production build, service-worker syntax, API snapshot counts, cache contents, offline search/fallback behavior, and update activation in the browser.
 
 ### 2026-12-11 — Oxlint migration
 

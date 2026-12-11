@@ -54,8 +54,13 @@
 
 ## PWA and prayer times
 
-- Web manifest: `app/manifest.ts`; icons under `public/brand/`
-- Production service worker: `public/sw.js`; runtime caching for visited documents/static assets and Aladhan prayer API responses
+- Web manifest: `app/manifest.ts`; standard/maskable icons under `public/brand/`, plus app shortcuts for duas/favorites/image creation
+- Production service worker: `public/sw.js`; separated versioned caches for static assets, documents/RSC payloads, and data/API responses
+- Offline snapshot: `/api/offline-content` returns all published duas/categories/occasions and is cached for the searchable `/offline` fallback page
+- Cache behavior: network-first for dynamic documents/RSC/API data, cache-first for immutable `_next/static`, brand, and background assets; bounded cache sizes avoid unlimited device storage growth
+- Background prefetching stores core routes, discovery taxonomy pages, visible internal links, offline data, image backgrounds, and Next.js runtime chunks
+- Offline scope is deliberate: the `/offline` snapshot contains the complete published dua texts and taxonomies, while individual detail-route shells are stored progressively rather than forcing every detail page onto the device during installation
+- Installed-app UX includes offline status messaging and a user-controlled «تحديث الآن» service-worker activation flow rather than unexpected reloads
 - Prayer times card: Aladhan API, Cairo/Egypt default, optional browser geolocation, localStorage offline cache
 
 ## Client-side visitor state

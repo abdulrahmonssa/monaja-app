@@ -13,10 +13,13 @@ The public app currently works locally with a validated fallback dataset importe
   - local caching for prayer times,
   - six featured categories.
 - Progressive Web App support:
-  - Arabic RTL manifest,
-  - installable app metadata,
-  - production service worker,
-  - runtime caching for visited pages, static assets, and prayer-times responses.
+  - Arabic RTL manifest with app shortcuts and maskable Android icons,
+  - production service worker with versioned static/page/data caches,
+  - network-first dynamic pages and cache-first immutable static assets,
+  - an offline content snapshot containing the published duas and taxonomies,
+  - a searchable offline library fallback at `/offline`,
+  - idle background prefetching for visible internal links,
+  - offline status and update-ready messages designed for installed mobile use.
 - `/duas` with search, filters, and pagination.
 - Dua details pages with copy, share, favorite, image-generation links, and similar duas.
 - Category and occasion pages with responsive masonry layouts.
@@ -37,6 +40,12 @@ The public app currently works locally with a validated fallback dataset importe
 - Custom scrollbar, readable navigation states, and consistent pointer behavior.
 - Dynamic sitemap generated from current content.
 - 102 imported and validated content entries from open-azkar.
+
+## PWA update behavior
+
+Installed users do not need to reinstall the app after a normal deployment. When the device is online, the service worker checks for updates, downloads changed assets/data in the background, and dynamic pages use network-first refresh. If the service worker itself changes, the app shows a small «تحديث الآن» prompt; tapping it activates the new version immediately. If the user ignores it, the update normally activates after the installed app is fully closed and opened again. Offline users receive updates only after connectivity returns.
+
+The offline library contains the complete published dua texts and taxonomies, so the content itself remains searchable and readable offline. Full detail-route shells are saved progressively when visited or when prefetched from visible listing links; a detail URL that has not been prepared yet falls back to `/offline` rather than failing with a browser error page.
 
 ## Tech stack
 
