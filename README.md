@@ -86,7 +86,13 @@ npm run db:seed
 
 Seeding is idempotent through stable `externalId` values. Re-running it updates imported duas and rebuilds their relationships instead of duplicating them.
 
-The seed does not create an admin account. Secure authentication and admin CRUD must be implemented before the dashboard is considered functional.
+The seed does not create an admin account. Admin users are stored in the `admins` database table with bcrypt-independent scrypt password hashes, roles, active state, and audit timestamps. Create or update one interactively with:
+
+```bash
+npm run admin:create
+```
+
+Secure authentication and admin CRUD still must be implemented before the dashboard is considered functional.
 
 ## Imported content source
 
@@ -116,6 +122,7 @@ Automated cleaning removes zero-width characters, tatweel, and excess whitespace
 | `npm run db:generate` | Generate a Drizzle migration from the schema |
 | `npm run db:migrate` | Apply database migrations |
 | `npm run db:seed` | Import or update open-azkar content |
+| `npm run admin:create` | Create or update a database-backed admin user with a securely hashed password |
 | `npm run db:studio` | Open Drizzle Studio |
 
 ## Project structure
@@ -143,6 +150,14 @@ This project uses Tailwind v4, so there is intentionally no default `tailwind.co
 - `@tailwindcss/postcss` in `postcss.config.mjs`
 
 Do not add legacy Tailwind configuration unless there is a clear need.
+
+## Production deployment checklist
+
+1. Set `DATABASE_URL`, a strong `SESSION_SECRET`, and `NEXT_PUBLIC_SITE_URL` in the hosting environment.
+2. Run `npm run db:migrate` and `npm run db:seed` against the production database.
+3. Create the first admin user with `npm run admin:create` when admin authentication is implemented.
+4. Deploy with `npm run build` and `npm run start`, or use a Next.js-compatible platform such as Vercel.
+5. Update `NEXT_PUBLIC_SITE_URL` to the final public domain so SEO, sitemap, and Open Graph URLs are correct.
 
 ## Security and editorial notes
 

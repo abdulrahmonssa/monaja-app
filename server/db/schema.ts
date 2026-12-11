@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 export const duaTypeEnum = pgEnum("dua_type", ["quran", "sunnah", "general"]);
+export const userRoleEnum = pgEnum("user_role", ["admin", "editor"]);
 
 export const categories = pgTable(
   "categories",
@@ -103,8 +104,16 @@ export const duaOccasions = pgTable(
 export const admins = pgTable("admins", {
   id: uuid("id").defaultRandom().primaryKey(),
   email: varchar("email", { length: 320 }).notNull().unique(),
+  name: varchar("name", { length: 160 }),
   passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+  role: userRoleEnum("role").notNull().default("admin"),
+  isActive: boolean("is_active").notNull().default(true),
+  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
 });
 
 export const categoriesRelations = relations(categories, ({ many }) => ({
@@ -148,4 +157,5 @@ export type Occasion = typeof occasions.$inferSelect;
 export type NewOccasion = typeof occasions.$inferInsert;
 export type Dua = typeof duas.$inferSelect;
 export type NewDua = typeof duas.$inferInsert;
-export type Admin = typeof admins.$inferSelect;
+export type AdminUser = typeof admins.$inferSelect;
+export type NewAdminUser = typeof admins.$inferInsert;

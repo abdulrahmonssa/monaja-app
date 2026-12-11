@@ -83,8 +83,7 @@ Verification completed on 2026-12-11 for `/dua-barriers`:
 
 Not yet done / requires user setup:
 
-- No Neon database has been connected yet because no real `DATABASE_URL` exists in this workspace.
-- Migrations and seed have not been applied to a live database.
+- Neon PostgreSQL is connected through `.env.local`; migrations and seed have been applied successfully. The live database currently has 102 duas, 8 categories, 7 occasions, and 140 category relations. Admin users are stored in the database but none have been created yet.
 - Secure admin authentication, protected dashboard, statistics, and CRUD are not implemented.
 - Islamic occasion dates are still nullable placeholders and are not calculated from a Hijri source.
 - A local git repository has been initialized with a clean initial commit; there is no remote configured yet.
@@ -104,6 +103,15 @@ Known tooling note:
 7. Keep the temporary source clone removed; only the documented JSON snapshot in `data/open-azkar/` is part of the project.
 
 ## Log
+
+### 2026-12-11 — live database and admin-user foundation
+
+- Removed bootstrap admin email/password variables from environment files; admin credentials are no longer environment-seeded.
+- Expanded the database-backed `admins` table with name, admin/editor role, active state, last-login timestamp, and updated timestamp, then generated and applied migration `0001_breezy_leech` to Neon.
+- Fixed the first live seed failure by letting PostgreSQL generate UUIDs for taxonomy rows instead of inserting local placeholder IDs.
+- Seeded Neon successfully with 102 duas, 8 categories, 7 occasions, and 140 category relations; occasion relations remain intentionally empty pending editorial taxonomy work.
+- Added reusable scrypt password hashing/verification utilities and an interactive `npm run admin:create` command for creating/updating database-backed admin users without exposing passwords in env files.
+- Generated a strong local `SESSION_SECRET` placeholder replacement without printing it, rebuilt production, restarted the server, and verified HTTP 200 for major routes plus live database counts.
 
 ### 2026-12-11 — temporary source clone removal
 

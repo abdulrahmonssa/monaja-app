@@ -30,8 +30,8 @@ async function main() {
 
   try {
     const result = await db.transaction(async (tx) => {
-      await tx.insert(categories).values(baseCategories).onConflictDoNothing();
-      await tx.insert(occasions).values(baseOccasions).onConflictDoNothing();
+      await tx.insert(categories).values(baseCategories.map(({ id, ...category }) => { void id; return category; })).onConflictDoNothing();
+      await tx.insert(occasions).values(baseOccasions.map(({ id, ...occasion }) => { void id; return occasion; })).onConflictDoNothing();
 
       const duaValues = importedDuas.map((entry) => ({
         text: entry.text,

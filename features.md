@@ -65,8 +65,6 @@ env
 
 ```env
 DATABASE_URL=
-ADMIN_EMAIL=
-ADMIN_PASSWORD_HASH=
 SESSION_SECRET=
 ```
 
@@ -535,8 +533,12 @@ Dua types:
 
 - id: UUID, primary key.
 - email: VARCHAR, unique.
-- password\_hash: VARCHAR.
-- created\_at: TIMESTAMP.
+- name: VARCHAR, nullable.
+- password\_hash: VARCHAR, stores a scrypt hash.
+- role: admin/editor.
+- is\_active: BOOLEAN.
+- last\_login\_at: TIMESTAMP, nullable.
+- created\_at / updated\_at: TIMESTAMP.
 
 Add appropriate indexes for:
 

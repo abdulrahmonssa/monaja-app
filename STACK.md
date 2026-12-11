@@ -77,8 +77,6 @@ Required by the product plan:
 
 ```env
 DATABASE_URL=
-ADMIN_EMAIL=
-ADMIN_PASSWORD_HASH=
 SESSION_SECRET=
 ```
 
@@ -88,7 +86,7 @@ Additional deployment/SEO variable:
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-Never commit `.env` or `.env.local` files.
+Never commit `.env` or `.env.local` files. Admin users are stored in the database `admins` table rather than environment variables; `npm run admin:create` creates/updates them using scrypt password hashes.
 
 ## Architectural constraints
 
