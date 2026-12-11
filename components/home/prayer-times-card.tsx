@@ -1,7 +1,7 @@
 "use client";
 
 import { LocateFixed, MapPin, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 const prayerNames = [
   ["Fajr", "الفجر"],
@@ -37,8 +37,15 @@ function minutes(value: string) {
   return hour * 60 + minute;
 }
 
+function findNextPrayer(timings: Timings) {
+  const now = new Date();
+  const current = now.getHours() * 60 + now.getMinutes();
+  return prayerNames.find(([key]) => minutes(timings[key]) > current)?.[0] ?? "Fajr";
+}
+
 export function PrayerTimesCard() {
   const [data, setData] = useState<PrayerCache | null>(null);
+  const [nextPrayer, setNextPrayer] = useState<(typeof prayerNames)[number][0] | null>(null);
   const [status, setStatus] = useState("جاري تحميل المواقيت…");
   const [isLocating, setIsLocating] = useState(false);
 
@@ -53,6 +60,7 @@ export function PrayerTimesCard() {
     };
     localStorage.setItem(cacheKey, JSON.stringify(next));
     setData(next);
+    setNextPrayer(findNextPrayer(next.timings));
     setStatus("محدث اليوم");
   }
 
@@ -66,8 +74,9 @@ export function PrayerTimesCard() {
     }
 
     if (cached) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect
       setData(cached);
+      setNextPrayer(findNextPrayer(cached.timings));
       setStatus("معروضة من آخر تحميل — تعمل دون اتصال");
     }
 
@@ -96,13 +105,6 @@ export function PrayerTimesCard() {
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
     );
   }
-
-  const nextPrayer = useMemo(() => {
-    if (!data) return null;
-    const now = new Date();
-    const current = now.getHours() * 60 + now.getMinutes();
-    return prayerNames.find(([key]) => minutes(data.timings[key]) > current)?.[0] ?? "Fajr";
-  }, [data]);
 
   return (
     <section className="rounded-[2rem] border border-sage-200 bg-white/90 p-5 shadow-[0_24px_70px_rgb(75_93_69/0.16)] backdrop-blur sm:p-6" aria-label="مواقيت الصلاة">

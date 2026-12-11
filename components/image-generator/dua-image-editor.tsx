@@ -513,7 +513,7 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
               }}
             >
               {backgroundMode === "upload" && uploadedImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
+                // oxlint-disable-next-line nextjs/no-img-element
                 <img src={uploadedImage} alt="" className="absolute inset-0 size-full object-cover" />
               ) : null}
               {backgroundMode === "image" && selectedBackground ? (

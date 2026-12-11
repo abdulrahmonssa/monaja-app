@@ -115,7 +115,8 @@ Automated cleaning removes zero-width characters, tatweel, and excess whitespace
 | `npm run dev` | Start the development server |
 | `npm run build` | Create a production build |
 | `npm run start` | Start the production build |
-| `npm run lint` | Run ESLint |
+| `npm run lint` | Run Oxlint with warnings treated as failures |
+| `npm run lint:fix` | Apply safe Oxlint autofixes |
 | `npm run typecheck` | Run TypeScript validation |
 | `npm run content:validate` | Validate imported content |
 | `npm run assets:generate` | Regenerate WebP backgrounds with sharp |
@@ -162,6 +163,6 @@ Do not add legacy Tailwind configuration unless there is a clear need.
 ## Security and editorial notes
 
 - Never commit `.env`, `.env.local`, tokens, passwords, or connection strings.
-- No real Neon database has been connected in this workspace yet because `DATABASE_URL` is not configured.
+- A real Neon database can be connected through local or hosting environment variables; never print or commit the connection string.
 - `/admin` is not a secure or complete management system yet.
 - `npm audit` may report moderate development-only transitive issues in the old drizzle-kit/esbuild dependency chain. Do not run `npm audit fix --force` because npm currently proposes a breaking drizzle-kit downgrade.

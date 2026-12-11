@@ -67,7 +67,8 @@
 
 ## Validation and tooling
 
-- ESLint `9.39.5` with `eslint-config-next` `16.5.0`
+- Oxlint `1.96.0` through typed `oxlint.config.mts`, using native ESLint-core, TypeScript, React/React Compiler, Next.js, import, and JSX accessibility rules
+- `npm run lint` denies warnings and reports unused disable directives; `npm run lint:fix` applies safe autofixes
 - tsx `4.23.15` for content validation, seed execution, and asset generation
 - npm exact dependency versions through `.npmrc` (`save-exact=true`)
 

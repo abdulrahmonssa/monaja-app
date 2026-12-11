@@ -2,6 +2,8 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 import { BrandMark } from "@/components/layout/brand-mark";
 
+const currentYear = new Date().getFullYear();
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-sage-200/80 bg-cream-100/70">
@@ -24,7 +26,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-sage-200/70 py-4 text-center text-sm text-charcoal-600">
-        جميع الحقوق محفوظة © {new Date().getFullYear()} — {siteConfig.name}
+        جميع الحقوق محفوظة © {currentYear} — {siteConfig.name}
       </div>
     </footer>
   );

@@ -44,6 +44,7 @@ Completed:
 - Image export renders at exact target dimensions in the browser without sending text to external services.
 - `/dua-barriers` is a static Arabic editorial page covering nine conservatively framed dua-acceptance barriers with Quran/Sunnah evidence, exact references, grading notes where needed, practical correction guidance, anchor navigation, and a reassurance section against despair. It intentionally omits weak narrations and does not treat sins as automatic permanent rejection.
 - `README.md`, `STACK.md`, `data/open-azkar/README.md`, and `public/backgrounds/README.md` updated.
+- Linting migrated from ESLint to Oxlint `1.96.0` with a typed `oxlint.config.mts`, explicit Next.js/React/React Compiler/TypeScript/import/a11y rule control, warning failure, unused-disable reporting, and a `lint:fix` command. ESLint dependencies/config were removed entirely.
 
 Verification completed on 2026-12-10:
 
@@ -68,6 +69,7 @@ Verification completed on 2026-12-10:
 - Browser inspection of the simplified hero confirmed a reduced height, no horizontal overflow at the tested width, no layered decorative preview composition, and a clean editorial quote treatment.
 - Browser inspection of the polished hero copy confirmed the quote remains visible and unchanged, a semantic `h1` is present, the secondary action reads `صمّم صورة دعاء`, and there is no horizontal overflow at mobile width.
 - The prayer-times hydration mismatch was fixed by making the server/client initial state identical and deferring `localStorage` cache restoration until after mount; browser inspection on the development server showed live prayer times with no hydration-error overlay.
+- Oxlint migration verification passed with `npm run lint` and `npm run typecheck`; Oxlint also exposed two render-purity issues, which were fixed by moving the footer year out of render and computing the next prayer when prayer data is loaded rather than during render.
 
 Verification completed on 2026-12-11 for prayer times/PWA:
 
@@ -103,6 +105,14 @@ Known tooling note:
 6. Keep the temporary source clone removed; only the documented JSON snapshot in `data/open-azkar/` is part of the project.
 
 ## Log
+
+### 2026-12-11 — Oxlint migration
+
+- Replaced ESLint/`eslint-config-next` with pinned Oxlint `1.96.0`; removed the old flat config and more than 300 ESLint-related dependency packages from the install tree.
+- Added typed `oxlint.config.mts` using the migration-generated Next.js, TypeScript, React/React Compiler, import, and JSX-a11y rule coverage while keeping controls explicit and warnings fatal in `npm run lint`.
+- Added `npm run lint:fix`, converted inline disable comments to Oxlint rule names, and enabled reporting of unused disable directives.
+- Fixed newly detected React render-purity issues in the footer year and prayer-times next-prayer calculation instead of suppressing them.
+- Verified `npm run lint`, `npm run typecheck`, and production `npm run build` after the migration.
 
 ### 2026-12-11 — prayer-times hydration fix
 
