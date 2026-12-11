@@ -1,0 +1,92 @@
+# STACK.md — Doaa App
+
+## Runtime and framework
+
+- Node.js `>=20.9.0` (current development runtime: Node 24)
+- Next.js `16.5.0` — App Router, Server Components first, no `src` directory
+- React `19.3.1` / React DOM `19.3.1`
+- TypeScript `5.9.3` in strict mode
+
+## Styling and UI
+
+- Tailwind CSS `4.3.5`
+- `@tailwindcss/postcss` `4.3.5`
+- CSS-first Tailwind v4 configuration in `app/globals.css`
+- No `tailwind.config.ts` by default
+- Lucide React `1.86.0`
+- Project-owned custom Select component: `components/ui/select.tsx`
+- Reusable masonry-style dua listing component: `components/duas/dua-masonry-grid.tsx`
+- Custom global scrollbar styling in `app/globals.css`
+- Arabic fonts through `next/font/google`: Cairo, Amiri, Noto Naskh Arabic
+
+## Data layer
+
+- PostgreSQL, initially hosted on Neon
+- postgres.js driver `3.4.10`
+- Drizzle ORM `0.45.4`
+- Drizzle Kit `0.31.11`
+- Migration output: `drizzle/`
+- Schema: `server/db/schema.ts`
+- Server-only query modules: `server/queries/`
+- `pg_trgm` extension and trigram index for Arabic/fuzzy text search support
+- Local imported-content fallback in `lib/data/local-content.ts` when `DATABASE_URL` is absent
+
+## Content import
+
+- Source data snapshot: `data/open-azkar/`
+- Import/cleaning module: `lib/import/open-azkar.ts`
+- Validation command: `npm run content:validate`
+- Seed/upsert script: `server/db/seed.ts`
+- Upstream license: CC0 1.0; editorial/source review is still required before production publication
+
+## Browser-side image generation
+
+- html-to-image `1.11.13`
+- Final PNG rendering happens fully in the browser
+- Supported dimensions: 1080×1080, 1080×1350, 1080×1920
+- Background modes: predefined WebP images, solid colors, and user-configured two-color gradients
+- Background assets are local static files under `public/backgrounds/`
+- sharp `0.35.6` is a development-only asset generation dependency
+- Background generation script: `scripts/generate-backgrounds.ts`
+- No backend image processing is planned for version 1
+
+## Client-side visitor state
+
+- Favorites use `localStorage` only; no account or server storage
+- Sharing uses the Web Share API when available and copy/download fallback behavior otherwise
+- Clipboard copying uses client components only
+- Image branding uses the current browser origin rather than a hard-coded production domain
+
+## Validation and tooling
+
+- ESLint `9.39.5` with `eslint-config-next` `16.5.0`
+- tsx `4.23.15` for content validation, seed execution, and asset generation
+- npm exact dependency versions through `.npmrc` (`save-exact=true`)
+
+## Environment variables
+
+Required by the product plan:
+
+```env
+DATABASE_URL=
+ADMIN_EMAIL=
+ADMIN_PASSWORD_HASH=
+SESSION_SECRET=
+```
+
+Additional deployment/SEO variable:
+
+```env
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Never commit `.env` or `.env.local` files.
+
+## Architectural constraints
+
+- Server Components by default.
+- Client Components only for real interactivity such as navigation, clipboard copying, favorites, sharing, and the image editor.
+- Database access stays inside `server/` and must never be imported from client components.
+- Public queries may use the local content fallback only when no database connection string exists; once `DATABASE_URL` is configured, content comes from PostgreSQL.
+- Use standard PostgreSQL features so the project can later move from Neon to a self-hosted VPS.
+- Islamic occasion dates must remain configurable or calculated from an appropriate Islamic calendar source; do not hard-code fixed Gregorian dates.

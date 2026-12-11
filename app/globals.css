@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+  --font-amiri: var(--font-amiri), serif;
+  --font-naskh: var(--font-noto-naskh-arabic), serif;
+
+  --color-cream-50: #fdfbf6;
+  --color-cream-100: #f8f2e7;
+  --color-cream-200: #efe4d1;
+
+  --color-beige-100: #eee4d2;
+  --color-beige-200: #e3d3b9;
+  --color-beige-300: #d4bf9f;
+
+  --color-sage-100: #e8eee4;
+  --color-sage-200: #d2dfcc;
+  --color-sage-300: #b3c7aa;
+  --color-sage-500: #758a6b;
+  --color-sage-600: #5e7356;
+  --color-sage-700: #4b5d45;
+
+  --color-olive-500: #777452;
+  --color-olive-600: #626143;
+  --color-olive-700: #4f4e37;
+
+  --color-charcoal-600: #55544f;
+  --color-charcoal-700: #403f3b;
+  --color-charcoal-800: #2f2e2b;
+  --color-charcoal-900: #242321;
+
+  --shadow-soft: 0 20px 60px rgb(75 93 69 / 0.12);
+  --radius-card: 1.5rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at top right, rgb(211 223 204 / 0.32), transparent 32rem),
+      var(--color-cream-50);
+    color: var(--color-charcoal-900);
+  }
+
+  ::selection {
+    background: var(--color-sage-200);
+    color: var(--color-charcoal-900);
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    outline-color: var(--color-sage-600);
+  }
+
+  button:not(:disabled),
+  [role="button"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="color"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :root {
+    scrollbar-color: var(--color-sage-300) transparent;
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0.65rem;
+    height: 0.65rem;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-sage-300) 82%, white);
+    border: 0.18rem solid var(--color-cream-50);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-sage-500);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

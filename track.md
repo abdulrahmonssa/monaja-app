@@ -1,0 +1,177 @@
+# track.md — Doaa App
+
+## Current state
+
+Phase 1 is complete, and the public content/import plus browser image-generation scope requested after it is now implemented and verified locally.
+
+Completed:
+
+- Next.js App Router project initialized without a `src` directory.
+- TypeScript strict mode configured.
+- Tailwind CSS v4 configured using the modern CSS-first approach in `app/globals.css`; there is intentionally no `tailwind.config.ts`.
+- Arabic RTL layout, fonts, responsive navigation, footer, cards, badges, buttons, loading/error/not-found states, and SEO files created.
+- Public routes implemented for:
+  - `/`
+  - `/duas`
+  - `/duas/[id]`
+  - `/categories`
+  - `/categories/[slug]`
+  - `/occasions`
+  - `/occasions/[slug]`
+  - `/favorites`
+  - `/create`
+- `/admin` still exists but is explicitly a non-functional planning page pending secure authentication and server-side CRUD.
+- open-azkar source snapshot copied into `data/open-azkar/` with source/license documentation.
+- Import/cleaning pipeline implemented in `lib/import/open-azkar.ts`.
+- 102 entries validate successfully: 40 Quran, 55 Sunnah, 7 general.
+- Content cleaning removes zero-width characters, tatweel, and excess whitespace; matching normalization strips diacritics and normalizes common Arabic letter variants.
+- Stable `externalId` and slug values are generated for idempotent database seeding.
+- Drizzle schema includes `slug`, `externalId`, `repeatCount`, relationships, indexes, and a `pg_trgm` text-search index.
+- Seed script upserts imported duas by `externalId` and rebuilds category/occasion relationships.
+- Public pages use server-side queries. If `DATABASE_URL` is absent, they use the validated local imported content as a development fallback; if it exists, queries use PostgreSQL.
+- Search, filters, pagination, empty states, dynamic metadata, dynamic sitemap, and similar-dua behavior are implemented.
+- Multi-dua listings render in a responsive masonry-style CSS-columns layout through `components/duas/dua-masonry-grid.tsx`; single featured/detail cards remain normal single-card presentations. Cards no longer repeat source/metadata text that belongs to the details page.
+- Home hero uses a clean editorial layout with human Arabic copy and two actions; on large screens it sits beside a simple bordered Quran-dua quote, while smaller screens stack the content without decorative preview cards, floating chips, feature pills, layered shapes, or heavy visual effects. The home featured-dua section chooses a random published dua on every dynamic request, spans the section content width, and relies on the details action already inside the card. Home categories are limited to six cards while `/categories` shows the full taxonomy.
+- Copy, Web Share/copy fallback, localStorage favorites, and `/favorites` are implemented.
+- Actual WebP backgrounds exist for beige, green, lavender, and ramadan themes in all required dimensions.
+- `/create` supports predefined images, solid-color backgrounds, and user-configured two-color gradients with angle control and presets.
+- `/create` is functional: custom/initial dua text, background mode/selection, dimensions, Arabic font selection, font size, color, alignment, browser-link branding toggle, live preview, PNG download, and image share/download fallback.
+- Download/share actions are placed directly below the preview, and the branding text uses the current browser origin instead of a hard-coded domain.
+- Native HTML selects were replaced by the reusable accessible custom component `components/ui/select.tsx` across `/duas` and `/create`.
+- Global custom scrollbar styling, pointer cursor behavior, and readable active-navigation hover states are implemented.
+- Image export renders at exact target dimensions in the browser without sending text to external services.
+- `README.md`, `STACK.md`, `data/open-azkar/README.md`, and `public/backgrounds/README.md` updated.
+
+Verification completed on 2026-12-10:
+
+- `npm run content:validate` — passed, 102 imported entries.
+- `npm run lint` — passed with no errors or warnings.
+- `npm run typecheck` — passed.
+- `npm run db:generate` — passed; no schema drift.
+- `npm run build` — passed; all expected routes generated.
+- `npm run assets:generate` — passed earlier; generated WebP backgrounds successfully.
+- sharp metadata spot-check verified required background dimensions.
+- Production smoke test returned HTTP 200 for `/`, `/duas`, search URLs, paginated duas, dua details, categories, category details, occasions, occasion details, `/favorites`, `/create`, `/create?dua=quran-dua-01`, `/admin`, `/sitemap.xml`, and `/robots.txt`.
+- Browser automation verified `/create` PNG export produces a valid `1080×1080` image, including gradient-background export; sampled pixels confirmed the exported gradient differed across the canvas.
+- Browser automation verified `/create` story export previously produced `1080×1920` before the final rendering refactor; the square export was re-verified after the final refactor.
+- Browser automation verified `/create?dua=quran-dua-01` pre-fills the selected dua.
+- Browser automation verified saving a dua favorite and seeing it on `/favorites`.
+- Local fallback search for `الرقية` returned 12 results.
+- Browser automation verified the custom Select opens, chooses options, submits the category filter, and produces 12 ruqyah results.
+- Browser inspection verified there are zero native `select` elements on `/duas`, active navigation keeps cream text on the sage hover background, buttons compute `cursor: pointer`, and the document scrollbar computes as thin.
+- Browser inspection verified `/categories/quranic` computes two masonry columns at tablet width, uses `break-inside-avoid`, no longer shows source text in cards, and `/duas/sunnah-dua-01` still shows the missing-source editorial notice on the details page.
+- Browser inspection verified the reusable masonry grid on `/duas` (12 cards, two columns), `/` latest duas (3 cards, responsive masonry), `/duas/quran-dua-01` similar duas (2 cards, two columns), `/favorites` after seeding localStorage (2 cards, two columns), and `/categories/quranic` after the shared-component refactor.
+- Browser/HTTP verification for the home redesign confirmed six home category cards versus eight on `/categories`, a full-content-width featured card with only the in-card details action, and eight consecutive `/` responses selecting eight different random featured duas.
+- Browser inspection of the simplified hero confirmed a reduced height, no horizontal overflow at the tested width, no layered decorative preview composition, and a clean editorial quote treatment.
+- Browser inspection of the polished hero copy confirmed the quote remains visible and unchanged, a semantic `h1` is present, the secondary action reads `صمّم صورة دعاء`, and there is no horizontal overflow at mobile width.
+
+Not yet done / requires user setup:
+
+- No Neon database has been connected yet because no real `DATABASE_URL` exists in this workspace.
+- Migrations and seed have not been applied to a live database.
+- Secure admin authentication, protected dashboard, statistics, and CRUD are not implemented.
+- Islamic occasion dates are still nullable placeholders and are not calculated from a Hijri source.
+- The `.tmp-open-azkar` shallow clone remains locally but is ignored by `.gitignore`; it is not needed by the app and is not part of git history.
+- A local git repository has been initialized with a clean initial commit; there is no remote configured yet.
+
+Known tooling note:
+
+- `npm audit` reports 4 moderate vulnerabilities only in drizzle-kit's deprecated transitive development dependency chain involving old esbuild packages. Production dependencies audit clean. Do not run `npm audit fix --force`; npm currently proposes downgrading drizzle-kit to a breaking old version.
+
+## Next up
+
+1. Create a Neon PostgreSQL database and copy `.env.example` to `.env.local`.
+2. Fill `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL` in `.env.local` without sharing secrets in chat.
+3. Run `npm run db:migrate` and `npm run db:seed`.
+4. Smoke-test public pages again with the live database connection.
+5. Perform editorial verification of every dua text and source before production publication.
+6. Decide whether to implement Phase 4 admin authentication/CRUD next or first improve content taxonomy/occasion assignment.
+7. If desired, remove the ignored `.tmp-open-azkar` temporary clone manually.
+
+## Log
+
+### 2026-12-11 — local git initialization preparation
+
+- Preserved the user's clean split hero arrangement and removed only an accidental leading blank line from the file.
+- Adjusted `.gitignore` so the standard generated `next-env.d.ts` can be tracked while `tsconfig.tsbuildinfo`, `.next`, `node_modules`, environment files, and `.tmp-open-azkar/` remain excluded. Added `.gitattributes` and normalized text files to LF so the initial history is clean and consistent.
+- Confirmed no real `.env` file exists in the workspace; only placeholder `.env.example` is present.
+- Reverified lint, typecheck, production build, staged-file exclusions, obvious-secret scan, and `git diff --cached --check` before creating the initial local commit.
+
+### 2026-12-10 — calmer human hero copy
+
+- Preserved the user's quote-led hero arrangement and the Quran quote itself unchanged.
+- Rewrote the badge, headline, description, and secondary action in more direct, calm, human Arabic rather than generic product copy.
+- Restored a semantic `h1` with the concise line `اجعل للدعاء مكانًا في يومك.`
+- Reverified lint, typecheck, production build, mobile rendering, quote visibility, semantic heading presence, and horizontal overflow behavior.
+
+### 2026-12-10 — minimal hero cleanup
+
+- Removed the hero's layered preview card, floating capability chips, feature pills, decorative shapes, textured background treatment, and heavy headline styling after user feedback that it felt too generated/visually busy.
+- Rebuilt the hero as a quiet editorial section containing only the badge, headline, description, two primary actions, and a simple bordered Quran-dua quote.
+- Reduced the hero height substantially while preserving the same core content and calm visual tone.
+- Reverified lint, typecheck, production build, browser rendering, and horizontal overflow behavior.
+
+### 2026-12-10 — richer calm hero composition
+
+- Reworked the hero into a responsive composition with a stronger content column on large screens and stacked centered content on smaller screens.
+- Added a sage-highlighted headline treatment, three concise feature highlights, decorative soft shapes, and a layered dua-card product preview.
+- Added floating capability chips for sharing and PNG export plus subtle use of the existing generated geometric WebP background inside the preview card.
+- Reduced tablet heading/vertical sizing after browser inspection so the richer hero remains calmer and avoids unnecessary bulk.
+- Reverified lint, typecheck, production build, browser rendering, and horizontal overflow behavior.
+
+### 2026-12-10 — home hero and featured-dua refinement
+
+- Redesigned the home hero into a centered, lighter layout while preserving the badge, core headline/description, actions, and Quran-dua visual card.
+- Changed the home featured-dua query to select a random published dua on each dynamic request instead of relying on the fixed featured flag.
+- Expanded the featured card to the section content width and removed the duplicated external details action because the card already includes one.
+- Limited home categories to six cards while `/categories` continues to display every category.
+- Reverified lint, typecheck, production build, category counts, card layout, and random selection across repeated production responses.
+
+### 2026-12-10 — masonry rollout across multi-dua listings
+
+- Created the reusable `DuaMasonryGrid` component using responsive CSS columns and `break-inside-avoid` wrappers.
+- Applied masonry rendering to `/duas`, category detail pages, occasion detail pages, `/favorites`, home latest duas, and similar-dua sections on dua detail pages.
+- Kept single-card presentations unchanged, including the featured dua on the home page and the main dua detail content.
+- Updated README/STACK documentation and reverified lint, typecheck, production build, HTTP smoke behavior, and representative browser masonry layouts.
+
+### 2026-12-10 — category masonry and card cleanup
+
+- Changed category detail dua listings from a normal two-column grid to a responsive masonry-style CSS-columns layout.
+- Removed source/repeat/occasion metadata from reusable dua cards so cards stay calm and uncluttered.
+- Confirmed source information, including the missing-source editorial notice, remains visible on dua details pages where users expect the full context.
+
+### 2026-12-10 — image-editor and UI polish enhancements
+
+- Added predefined-image, solid-color, and custom-gradient background modes to `/create`.
+- Added gradient start/end color controls, angle control, presets, and color reversal.
+- Replaced image branding text with the current browser origin so local and deployed links remain accurate without a configured domain.
+- Moved download/share actions directly beneath the live preview and simplified/polished create-page copy.
+- Created the reusable custom Select component and replaced native selects in filters and editor controls.
+- Added a global custom scrollbar, fixed active navigation hover contrast, and made interactive controls use pointer/not-allowed cursors appropriately.
+- Reverified lint, typecheck, production build, key HTTP routes, custom-select filtering, navigation styling, cursor styling, and exact gradient PNG export dimensions.
+
+### 2026-12-10
+
+- Read `AGENTS.md`, empty `track.md`, and the complete `features.md` requirements document.
+- Initialized the main Next.js structure manually rather than using a `src` directory.
+- Installed exact dependency versions and generated `package-lock.json`.
+- Configured Tailwind CSS v4 with `@import "tailwindcss"` and `@theme` tokens in `app/globals.css`.
+- Built the initial Arabic RTL visual shell and all primary public route placeholders using modular components.
+- Added sample categories, occasions, and duas for local development structure only.
+- Created the database schema, server-only DB client, query modules, Drizzle config, migration, and seed script.
+- Added SEO support through metadata, `sitemap.ts`, and `robots.ts`.
+- Documented setup and stack decisions in `README.md` and `STACK.md`.
+- Verified linting, typechecking, migration generation, production build, and key route responses.
+
+### 2026-12-10 — open-azkar import and functional public app
+
+- Inspected the upstream open-azkar repository, data shape, and CC0 license.
+- Copied the three dua/ruqyah JSON files into `data/open-azkar/` and documented the exact upstream snapshot.
+- Implemented import cleaning, stable IDs/slugs, validation, classification, and taxonomy assignment.
+- Extended the database schema for import traceability and repeat counts.
+- Reworked seeding into an idempotent upsert/relink pipeline.
+- Connected public pages to server-side queries with a validated local fallback when `DATABASE_URL` is absent.
+- Implemented real search, filters, pagination, dynamic metadata, dynamic sitemap content, and similar duas.
+- Added copy/share/favorite visitor interactions and a local `/favorites` page.
+- Generated real WebP backgrounds and implemented the complete browser-side image editor/exporter.
+- Updated project documentation and reran lint, typecheck, content validation, migration drift check, production build, HTTP smoke tests, and browser automation checks.
