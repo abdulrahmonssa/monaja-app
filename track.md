@@ -68,6 +68,12 @@ Verification completed on 2026-12-10:
 - Browser inspection of the simplified hero confirmed a reduced height, no horizontal overflow at the tested width, no layered decorative preview composition, and a clean editorial quote treatment.
 - Browser inspection of the polished hero copy confirmed the quote remains visible and unchanged, a semantic `h1` is present, the secondary action reads `صمّم صورة دعاء`, and there is no horizontal overflow at mobile width.
 
+Verification completed on 2026-12-11 for prayer times/PWA:
+
+- `npm run lint`, `npm run typecheck`, and production `npm run build` passed.
+- `/`, `/manifest.webmanifest`, `/sw.js`, and brand icon assets returned HTTP 200.
+- Browser verification showed live Aladhan prayer times, highlighted next prayer, active service worker registration, manifest detection, and cached `/` plus `/duas` for offline reuse.
+
 Verification completed on 2026-12-11 for `/dua-barriers`:
 
 - `npm run lint` — passed with no errors or warnings.
@@ -99,6 +105,12 @@ Known tooling note:
 7. If desired, remove the ignored `.tmp-open-azkar` temporary clone manually.
 
 ## Log
+
+### 2026-12-11 — prayer times and PWA support
+
+- Added a floating prayer-times card between the hero and featured-dua section using Aladhan API, Cairo/Egypt fallback, optional browser geolocation, Arabic time formatting, next-prayer highlighting, and localStorage offline caching.
+- Configured PWA support with an RTL Arabic manifest, brand icons, production service-worker registration, and runtime caching for visited pages/static assets/prayer API responses so loaded content remains usable offline.
+- Reverified lint, typecheck, production build, HTTP endpoints, browser rendering, service-worker activation, manifest detection, and cache population.
 
 ### 2026-12-11 — Munajat brand and icon
 

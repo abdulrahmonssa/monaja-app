@@ -52,6 +52,12 @@
 - Background generation script: `scripts/generate-backgrounds.ts`
 - No backend image processing is planned for version 1
 
+## PWA and prayer times
+
+- Web manifest: `app/manifest.ts`; icons under `public/brand/`
+- Production service worker: `public/sw.js`; runtime caching for visited documents/static assets and Aladhan prayer API responses
+- Prayer times card: Aladhan API, Cairo/Egypt default, optional browser geolocation, localStorage offline cache
+
 ## Client-side visitor state
 
 - Favorites use `localStorage` only; no account or server storage

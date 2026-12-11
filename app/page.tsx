@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeroSection } from "@/components/home/hero-section";
+import { PrayerTimesCard } from "@/components/home/prayer-times-card";
 import { CategoryCard } from "@/components/categories/category-card";
 import { DuaCard } from "@/components/duas/dua-card";
 import { DuaMasonryGrid } from "@/components/duas/dua-masonry-grid";
@@ -22,7 +23,11 @@ export default async function HomePage() {
     <>
       <HeroSection />
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8" aria-labelledby="featured-dua">
+      <div className="relative z-10 mx-auto -mt-8 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <PrayerTimesCard />
+      </div>
+
+      <section className="mx-auto w-full max-w-6xl px-4 pb-10 pt-8 sm:px-6 lg:px-8" aria-labelledby="featured-dua">
         <div className="mb-6">
           <p className="text-sm font-semibold text-sage-700">دعاء مميز</p>
           <h2 id="featured-dua" className="text-2xl font-bold text-charcoal-900 sm:text-3xl">دعاء مختار للزوار</h2>
