@@ -1,8 +1,8 @@
 {
-  "name": "doaa-app",
+  "name": "munajat-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Arabic-first Islamic duas platform built with Next.js, PostgreSQL, and Drizzle ORM.",
+  "description": "Munajat — Arabic-first Islamic dua platform built with Next.js, PostgreSQL, and Drizzle ORM.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

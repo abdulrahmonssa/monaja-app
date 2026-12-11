@@ -1,4 +1,4 @@
-# STACK.md — Doaa App
+# STACK.md — Munajat
 
 ## Runtime and framework
 
@@ -19,6 +19,7 @@
 - Static verified editorial content for `/dua-barriers`: `lib/data/dua-barriers.ts` with reusable barrier/evidence presentation components
 - Custom global scrollbar styling in `app/globals.css`
 - Arabic fonts through `next/font/google`: Cairo, Amiri, Noto Naskh Arabic
+- Brand: Munajat/مناجاة Arabic-meem monogram in `components/layout/brand-mark.tsx`, `app/icon.svg`, `app/apple-icon.png`, and `public/brand/`
 
 ## Data layer
 

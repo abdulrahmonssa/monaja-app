@@ -1,4 +1,4 @@
-# track.md — Doaa App
+# track.md — Munajat
 
 ## Current state
 
@@ -6,6 +6,7 @@ Phase 1 is complete, and the public content/import plus browser image-generation
 
 Completed:
 
+- Product brand updated to «مناجاة» / Munajat with a clean Arabic-meem monogram used in navigation, footer, favicon, Apple touch icon, and reusable SVG/PNG brand assets.
 - Next.js App Router project initialized without a `src` directory.
 - TypeScript strict mode configured.
 - Tailwind CSS v4 configured using the modern CSS-first approach in `app/globals.css`; there is intentionally no `tailwind.config.ts`.
@@ -98,6 +99,14 @@ Known tooling note:
 7. If desired, remove the ignored `.tmp-open-azkar` temporary clone manually.
 
 ## Log
+
+### 2026-12-11 — Munajat brand and icon
+
+- Chose «مناجاة» / Munajat as the clean Arabic-first product name after reviewing calmer alternatives such as ابتهال، سكينة، مستجاب، آمين، and ورد.
+- Designed a deliberately simple, direct Arabic-meem monogram instead of ornate religious imagery so the mark remains readable at favicon size and consistent with the quiet sage/cream interface.
+- Added reusable `BrandMark` rendering in the header/footer, `app/icon.svg`, generated `app/apple-icon.png`, and reusable SVG/PNG assets under `public/brand/`.
+- Renamed the package metadata to `munajat-app` and synced README/STACK documentation with the new product name and asset locations.
+- Reverified lint, typecheck, production build, `/`, `/icon.svg`, `/apple-icon.png`, generated metadata icon links, browser header branding, and the preserved contrast/radius behavior of the dua-barriers reassurance section.
 
 ### 2026-12-11 — dua-barriers reassurance contrast fix
 

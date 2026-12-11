@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Moon } from "lucide-react";
 import { siteConfig } from "@/lib/site";
+import { BrandMark } from "@/components/layout/brand-mark";
 
 export function SiteFooter() {
   return (
@@ -8,9 +8,7 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr] lg:px-8">
         <div className="space-y-3">
           <div className="flex items-center gap-2 font-bold text-charcoal-900">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-sage-600 text-cream-50">
-              <Moon className="size-4" aria-hidden="true" />
-            </span>
+            <BrandMark className="size-9 rounded-xl" />
             <span>{siteConfig.name}</span>
           </div>
           <p className="max-w-xl leading-7 text-charcoal-600">{siteConfig.description}</p>

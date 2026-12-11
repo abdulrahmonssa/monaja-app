@@ -1,5 +1,5 @@
 export const siteConfig = {
-  name: "دعاء",
+  name: "مناجاة",
   description:
     "منصة عربية هادئة لاستعراض الأدعية الإسلامية وتصميمها ومشاركتها كصور جميلة.",
   navigation: [
