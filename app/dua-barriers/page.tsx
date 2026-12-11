@@ -45,7 +45,7 @@ export default function DuaBarriersPage() {
         ))}
       </div>
 
-      <section className="mt-10 rounded-[var(--radius-card)] border border-sage-300/70 bg-sage-600 p-6 text-cream-50 shadow-[0_12px_40px_rgb(75_93_69/0.16)] sm:p-8">
+      <section className="mt-10 rounded-(--radius-card) border border-sage-300/70 bg-sage-600 p-6 text-cream-50 shadow-[0_12px_40px_rgb(75_93_69/0.16)] sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-cream-50/15">
             <HeartHandshake className="size-6" aria-hidden="true" />
