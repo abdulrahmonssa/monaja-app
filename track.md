@@ -18,6 +18,7 @@ Completed:
   - `/categories/[slug]`
   - `/occasions`
   - `/occasions/[slug]`
+  - `/dua-barriers`
   - `/favorites`
   - `/create`
 - `/admin` still exists but is explicitly a non-functional planning page pending secure authentication and server-side CRUD.
@@ -40,6 +41,7 @@ Completed:
 - Native HTML selects were replaced by the reusable accessible custom component `components/ui/select.tsx` across `/duas` and `/create`.
 - Global custom scrollbar styling, pointer cursor behavior, and readable active-navigation hover states are implemented.
 - Image export renders at exact target dimensions in the browser without sending text to external services.
+- `/dua-barriers` is a static Arabic editorial page covering nine conservatively framed dua-acceptance barriers with Quran/Sunnah evidence, exact references, grading notes where needed, practical correction guidance, anchor navigation, and a reassurance section against despair. It intentionally omits weak narrations and does not treat sins as automatic permanent rejection.
 - `README.md`, `STACK.md`, `data/open-azkar/README.md`, and `public/backgrounds/README.md` updated.
 
 Verification completed on 2026-12-10:
@@ -65,6 +67,13 @@ Verification completed on 2026-12-10:
 - Browser inspection of the simplified hero confirmed a reduced height, no horizontal overflow at the tested width, no layered decorative preview composition, and a clean editorial quote treatment.
 - Browser inspection of the polished hero copy confirmed the quote remains visible and unchanged, a semantic `h1` is present, the secondary action reads `صمّم صورة دعاء`, and there is no horizontal overflow at mobile width.
 
+Verification completed on 2026-12-11 for `/dua-barriers`:
+
+- `npm run lint` — passed with no errors or warnings.
+- `npm run typecheck` and production `npm run build` — passed; `/dua-barriers` generated as a static route.
+- Production smoke test returned HTTP 200 for `/dua-barriers`, `/`, and confirmed the route exists in `/sitemap.xml`.
+- Browser inspection confirmed nine barrier cards, visible Quran/Sunnah evidence references including Sahih Muslim 1015, navigation/footer discovery links, no horizontal overflow at 870px, and a clean calm visual presentation.
+
 Not yet done / requires user setup:
 
 - No Neon database has been connected yet because no real `DATABASE_URL` exists in this workspace.
@@ -89,6 +98,14 @@ Known tooling note:
 7. If desired, remove the ignored `.tmp-open-azkar` temporary clone manually.
 
 ## Log
+
+### 2026-12-11 — dua-acceptance barriers page
+
+- Researched and conservatively selected Quran/Sunnah evidence for major dua-acceptance barriers, omitting weak narrations such as Tirmidhi 3604d rather than presenting them as firm evidence.
+- Added `/dua-barriers` with nine verified barriers covering shirk/directing dua elsewhere, arrogance toward worship, persistence in sin without repentance, unlawful food/wealth, sinful or kinship-severing requests, impatience and abandonment of dua, conditional unresolute asking, transgression in dua, and neglecting enjoining good/forbidding evil, plus a concise methodology note explaining that weak reports are not used as independent evidence.
+- Built the static typed content module `lib/data/dua-barriers.ts` plus reusable barrier and evidence components with exact references, grading notes where appropriate, practical self-review guidance, anchor navigation, and a reassurance section based on Tirmidhi 3573.
+- Added the page to navigation/footer discovery and sitemap. Shortened the create navigation label to `صمّم صورة` so the expanded navigation remains accurate and fits cleanly.
+- Reverified lint, typecheck, production build, static route generation, HTTP 200 responses, sitemap inclusion, browser rendering, and horizontal overflow behavior.
 
 ### 2026-12-11 — local git initialization preparation
 

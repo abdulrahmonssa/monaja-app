@@ -16,6 +16,7 @@
 - Lucide React `1.86.0`
 - Project-owned custom Select component: `components/ui/select.tsx`
 - Reusable masonry-style dua listing component: `components/duas/dua-masonry-grid.tsx`
+- Static verified editorial content for `/dua-barriers`: `lib/data/dua-barriers.ts` with reusable barrier/evidence presentation components
 - Custom global scrollbar styling in `app/globals.css`
 - Arabic fonts through `next/font/google`: Cairo, Amiri, Noto Naskh Arabic
 

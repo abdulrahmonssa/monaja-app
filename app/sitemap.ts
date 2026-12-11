@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listPublicOccasions(),
   ]);
 
-  const staticRoutes = ["", "/duas", "/categories", "/occasions", "/favorites", "/create"].map((path) => ({
+  const staticRoutes = ["", "/duas", "/categories", "/occasions", "/dua-barriers", "/favorites", "/create"].map((path) => ({
     url: `${siteUrl}${path}`,
     lastModified: new Date(),
   }));

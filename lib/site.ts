@@ -6,8 +6,9 @@ export const siteConfig = {
     { href: "/duas", label: "الأدعية" },
     { href: "/categories", label: "التصنيفات" },
     { href: "/occasions", label: "المناسبات" },
+    { href: "/dua-barriers", label: "موانع الإجابة" },
     { href: "/favorites", label: "المفضلة" },
-    { href: "/create", label: "أنشئ دعاءك" },
+    { href: "/create", label: "صمّم صورة" },
   ],
 } as const;
 
