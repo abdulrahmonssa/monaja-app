@@ -26,7 +26,7 @@ interface DuaImageEditorProps {
 
 type FontKey = "naskh" | "amiri" | "cairo";
 type Alignment = "right" | "center" | "left";
-type BackgroundMode = "image" | "solid" | "gradient";
+type BackgroundMode = "image" | "upload" | "solid" | "gradient";
 
 const fontOptions: Array<{ id: FontKey; label: string; className: string }> = [
   { id: "naskh", label: "Noto Naskh Arabic", className: "font-naskh" },
@@ -36,6 +36,7 @@ const fontOptions: Array<{ id: FontKey; label: string; className: string }> = [
 
 const backgroundModeOptions: Array<{ value: BackgroundMode; label: string; description: string }> = [
   { value: "image", label: "خلفية جاهزة", description: "استخدم أحد تصميمات WebP المتاحة" },
+  { value: "upload", label: "صورة من جهازك", description: "ارفع صورة خاصة واستخدمها كخلفية" },
   { value: "solid", label: "لون واحد", description: "اختر لونًا هادئًا كخلفية كاملة" },
   { value: "gradient", label: "تدرج مخصص", description: "صمّم التدرج بلونين وزاوية من اختيارك" },
 ];
@@ -83,6 +84,8 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
   const [text, setText] = useState(initialText);
   const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>("image");
   const [backgroundId, setBackgroundId] = useState(firstBackground?.id ?? "");
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [uploadedImageName, setUploadedImageName] = useState("");
   const [solidColor, setSolidColor] = useState("#f8f2e7");
   const [gradientStart, setGradientStart] = useState("#f7edda");
   const [gradientEnd, setGradientEnd] = useState("#b7c9ad");
@@ -124,6 +127,27 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
     observer.observe(frame);
     return () => observer.disconnect();
   }, []);
+
+  function handleImageUpload(file: File | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("اختر ملف صورة صالحًا.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError("حجم الصورة كبير. اختر صورة أقل من 8 ميجابايت.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setUploadedImage(String(reader.result));
+      setUploadedImageName(file.name);
+      setBackgroundMode("upload");
+      setError(null);
+    };
+    reader.onerror = () => setError("تعذر قراءة الصورة من الجهاز.");
+    reader.readAsDataURL(file);
+  }
 
   function selectBackground(background: BackgroundAsset) {
     setBackgroundId(background.id);
@@ -262,6 +286,28 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
             ) : (
               <p className="rounded-2xl bg-cream-100 px-4 py-3 text-sm text-charcoal-600">لا توجد خلفيات جاهزة حاليًا. يمكنك استخدام لون أو تدرج بدلًا منها.</p>
             )}
+          </div>
+        ) : null}
+
+
+        {backgroundMode === "upload" ? (
+          <div className="space-y-3 rounded-3xl bg-cream-100/70 p-4">
+            <label htmlFor="upload-background" className="font-bold text-charcoal-900">صورة من جهازك</label>
+            <input
+              id="upload-background"
+              type="file"
+              accept="image/*"
+              onChange={(event) => handleImageUpload(event.target.files?.[0])}
+              className="w-full rounded-2xl border border-dashed border-sage-300 bg-white/70 px-4 py-3 text-sm text-charcoal-700 file:ml-4 file:rounded-full file:border-0 file:bg-sage-600 file:px-4 file:py-2 file:font-semibold file:text-cream-50"
+            />
+            {uploadedImage ? (
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/70 px-3 py-2 text-sm text-charcoal-700">
+                <span className="truncate">{uploadedImageName}</span>
+                <button type="button" onClick={() => { setUploadedImage(null); setUploadedImageName(""); setBackgroundMode("image"); }} className="font-semibold text-sage-700 hover:text-sage-800">
+                  إزالة
+                </button>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -466,6 +512,10 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
                 transformOrigin: "top left",
               }}
             >
+              {backgroundMode === "upload" && uploadedImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={uploadedImage} alt="" className="absolute inset-0 size-full object-cover" />
+              ) : null}
               {backgroundMode === "image" && selectedBackground ? (
                 <Image
                   src={selectedBackground.sizes[dimension]}

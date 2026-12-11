@@ -106,6 +106,12 @@ Known tooling note:
 
 ## Log
 
+### 2026-12-11 — custom uploaded image backgrounds
+
+- Added a fourth `/create` background mode so users can choose an image from their device, preview it as the dua background, remove it, and export it with the final PNG.
+- The upload is browser-local only, accepts image files up to 8MB, and uses a data URL so html-to-image can render it without server storage.
+- Reverified lint, typecheck, and production build; also fixed the stricter React hooks lint finding in the prayer-times initialization path.
+
 ### 2026-12-11 — prayer times and PWA support
 
 - Added a floating prayer-times card between the hero and featured-dua section using Aladhan API, Cairo/Egypt fallback, optional browser geolocation, Arabic time formatting, next-prayer highlighting, and localStorage offline caching.

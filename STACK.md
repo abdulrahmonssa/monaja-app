@@ -46,7 +46,7 @@
 - html-to-image `1.11.13`
 - Final PNG rendering happens fully in the browser
 - Supported dimensions: 1080×1080, 1080×1350, 1080×1920
-- Background modes: predefined WebP images, solid colors, and user-configured two-color gradients
+- Background modes: predefined WebP images, user-uploaded device images, solid colors, and user-configured two-color gradients
 - Background assets are local static files under `public/backgrounds/`
 - sharp `0.35.6` is a development-only asset generation dependency
 - Background generation script: `scripts/generate-backgrounds.ts`
