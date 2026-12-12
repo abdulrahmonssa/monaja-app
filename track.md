@@ -124,6 +124,8 @@ Known tooling note:
 - Added a user-controlled «تحديث الآن» service-worker activation prompt and fixed first-install activation so it does not unexpectedly reload a new user's initial page.
 - Documented the deliberate offline scope: complete dua texts are in the offline snapshot, while individual detail-route shells are stored progressively instead of forcing all detail HTML onto the device during installation.
 - Reverified lint, typecheck, production build, service-worker syntax, API snapshot counts, cache contents, offline search/fallback behavior, and update activation in the browser.
+- Resolved the offline-search Tailwind conflict warning by replacing overlapping base/focus border-color utilities with the project's focus-visible outline pattern while preserving the calm sage focus treatment.
+- Refreshed `README.md` with the current live-database/admin foundation, implementation status, enhanced offline/update PWA behavior, Oxlint tooling, offline route/API structure, and remaining production blockers.
 
 ### 2026-12-11 — Oxlint migration
 

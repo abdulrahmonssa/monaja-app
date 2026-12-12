@@ -37,7 +37,7 @@ async function loadSnapshot(): Promise<OfflineSnapshot> {
   try {
     const freshResponse = await fetch(snapshotUrl, { cache: "no-store" });
     if (freshResponse.ok) return (await freshResponse.json()) as OfflineSnapshot;
-  } catch {}
+  } catch { }
 
   if ("caches" in window) {
     const cachedResponse = await caches.match(snapshotUrl);
@@ -88,7 +88,7 @@ export function OfflineLibrary() {
 
   return (
     <section className="mt-10" aria-label="مكتبة الأدعية المحفوظة">
-      <div className="rounded-[2rem] border border-sage-200 bg-white/85 p-4 shadow-soft sm:p-5">
+      <div className="rounded-4xl border border-sage-200 bg-white/85 p-4 shadow-soft sm:p-5">
         <label htmlFor="offline-search" className="mb-3 block text-sm font-bold text-charcoal-900">
           ابحث في الأدعية المحفوظة
         </label>
@@ -100,7 +100,7 @@ export function OfflineLibrary() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="مثال: الرزق، الخوف، سورة البقرة…"
-            className="w-full rounded-full border border-sage-200 bg-cream-50 py-3 pl-4 pr-11 text-charcoal-900 outline-none transition placeholder:text-charcoal-500 focus:border-sage-500 focus:ring-2 focus:ring-sage-200"
+            className="w-full rounded-full border border-sage-200 bg-cream-50 py-3 pl-4 pr-11 text-charcoal-900 transition placeholder:text-charcoal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500"
           />
         </div>
         <p className="mt-3 text-sm text-charcoal-600">

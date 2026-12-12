@@ -1,8 +1,8 @@
 # Munajat
 
-Munajat is an Arabic-first Islamic dua platform for browsing duas by topic and occasion, searching them, saving them locally as favorites, reading verified guidance about dua acceptance, and turning duas into shareable PNG images.
+Munajat is an Arabic-first Islamic dua platform for browsing duas by topic and occasion, searching them, saving them locally as favorites, reading carefully sourced guidance about dua acceptance, and turning duas into shareable PNG images.
 
-The public app currently works locally with a validated fallback dataset imported from open-azkar when `DATABASE_URL` is not configured. The admin area is still a planning placeholder and is not a functional CRUD dashboard yet.
+The app uses PostgreSQL/Neon when `DATABASE_URL` is configured and falls back to a validated local open-azkar snapshot when it is not. The database schema, migration path, seed pipeline, and database-backed admin-user foundation are implemented. The admin area itself is still a planning placeholder and is not a functional authenticated CRUD dashboard yet.
 
 ## Features
 
@@ -13,13 +13,15 @@ The public app currently works locally with a validated fallback dataset importe
   - local caching for prayer times,
   - six featured categories.
 - Progressive Web App support:
-  - Arabic RTL manifest with app shortcuts and maskable Android icons,
-  - production service worker with versioned static/page/data caches,
-  - network-first dynamic pages and cache-first immutable static assets,
+  - installable Arabic RTL manifest with app shortcuts and maskable Android icons,
+  - production-only service worker with separated versioned static/page/data caches,
+  - bounded cache sizes to avoid unlimited device storage growth,
+  - network-first dynamic pages and API data with timeout fallback behavior,
+  - cache-first immutable Next.js, brand, and image-background assets,
   - an offline content snapshot containing the published duas and taxonomies,
   - a searchable offline library fallback at `/offline`,
-  - idle background prefetching for visible internal links,
-  - offline status and update-ready messages designed for installed mobile use.
+  - background prefetching for core routes, discovery pages, runtime assets, and visible internal links,
+  - offline status and user-controlled update-ready messages designed for installed mobile use.
 - `/duas` with search, filters, and pagination.
 - Dua details pages with copy, share, favorite, image-generation links, and similar duas.
 - Category and occasion pages with responsive masonry layouts.
@@ -41,6 +43,22 @@ The public app currently works locally with a validated fallback dataset importe
 - Dynamic sitemap generated from current content.
 - 102 imported and validated content entries from open-azkar.
 
+## Current implementation status
+
+Implemented and verified locally:
+
+- Public dua browsing, searching, filtering, pagination, category/occasion discovery, favorites, dua details, editorial barrier guidance, and image generation.
+- Live PostgreSQL/Neon migrations and idempotent open-azkar seeding.
+- Database-backed admin user storage with scrypt password hashing and the interactive `npm run admin:create` command.
+- Production PWA installation, offline snapshot/library, background caching, offline fallback behavior, and controlled update activation.
+
+Still pending before a full production release:
+
+- Editorial verification of every dua text, source, grading note, and taxonomy assignment.
+- Occasion-to-dua relationship curation and Hijri/date handling where appropriate.
+- Secure admin authentication, protected dashboard, statistics, and CRUD screens.
+- Production hosting, final domain, and production environment configuration.
+
 ## PWA update behavior
 
 Installed users do not need to reinstall the app after a normal deployment. When the device is online, the service worker checks for updates, downloads changed assets/data in the background, and dynamic pages use network-first refresh. If the service worker itself changes, the app shows a small «تحديث الآن» prompt; tapping it activates the new version immediately. If the user ignores it, the update normally activates after the installed app is fully closed and opened again. Offline users receive updates only after connectivity returns.
@@ -55,6 +73,7 @@ The offline library contains the complete published dua texts and taxonomies, so
 - Tailwind CSS v4 using the CSS-first configuration
 - PostgreSQL / Neon
 - Drizzle ORM and Drizzle Kit migrations
+- Oxlint for fast native linting
 - Lucide React
 - html-to-image
 - sharp for local asset generation only
@@ -77,7 +96,7 @@ On Windows, copy `.env.example` manually if `cp` is unavailable in your terminal
 
 ## Database setup
 
-The app can run without a database during development by using the validated local imported-content fallback. Production database usage requires PostgreSQL or Neon.
+The app uses PostgreSQL/Neon whenever `DATABASE_URL` is present. Without it, development can still run through the validated local imported-content fallback. Production should use a real PostgreSQL or Neon database.
 
 1. Create a Neon project or use a local PostgreSQL database.
 2. Add the connection string as `DATABASE_URL` in `.env.local`.
@@ -138,17 +157,21 @@ Automated cleaning removes zero-width characters, tatweel, and excess whitespace
 ## Project structure
 
 ```text
-app/                  App Router pages, metadata files, error states, and PWA manifest
-components/           Reusable UI, layout, dua, image-editor, home, and PWA components
+app/                  App Router pages, metadata files, error states, API routes, and PWA manifest
+app/offline/          Offline fallback page
+app/api/              Offline-content API snapshot
+components/           Reusable UI, layout, dua, image-editor, home, offline, and PWA components
 data/open-azkar/      Documented source JSON snapshot from open-azkar
 lib/import/           open-azkar cleaning, classification, and validation logic
 lib/data/             Taxonomy, editorial content, backgrounds, and local fallback content
+server/auth/          Password hashing and future authentication utilities
 server/db/            Database connection, schema, and seed logic
 server/queries/       Server-only query modules
 drizzle/              SQL migrations and Drizzle snapshots
 public/backgrounds/   Generated WebP image-generator backgrounds
-public/brand/         Munajat SVG/PNG brand assets
-scripts/              Content validation and asset-generation scripts
+public/brand/         Munajat SVG/PNG standard and maskable brand assets
+public/sw.js          Production service worker
+scripts/              Content validation, admin-user, and asset-generation scripts
 ```
 
 ## Tailwind CSS v4 note
@@ -173,5 +196,6 @@ Do not add legacy Tailwind configuration unless there is a clear need.
 
 - Never commit `.env`, `.env.local`, tokens, passwords, or connection strings.
 - A real Neon database can be connected through local or hosting environment variables; never print or commit the connection string.
-- `/admin` is not a secure or complete management system yet.
+- `/admin` is not a secure or complete management system yet; do not expose it as a production management workflow until authentication and authorization are implemented.
+- The service worker is registered only in production builds, so normal development does not serve stale cached application shells.
 - `npm audit` may report moderate development-only transitive issues in the old drizzle-kit/esbuild dependency chain. Do not run `npm audit fix --force` because npm currently proposes a breaking drizzle-kit downgrade.

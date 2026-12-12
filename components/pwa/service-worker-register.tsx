@@ -104,7 +104,7 @@ export function ServiceWorkerRegister() {
   if (isOnline && !updateReady) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[70] mx-auto flex w-full max-w-md flex-col gap-2 px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-70 mx-auto flex w-full max-w-md flex-col gap-2 px-4">
       {!isOnline ? (
         <div role="status" className="pointer-events-auto flex items-start gap-3 rounded-3xl border border-sage-200 bg-white/95 p-4 shadow-[0_18px_50px_rgb(75_93_69/0.20)] backdrop-blur">
           <span className="mt-0.5 rounded-2xl bg-sage-100 p-2 text-sage-700">
