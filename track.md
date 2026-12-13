@@ -2,7 +2,7 @@
 
 ## Current state
 
-The app is live on Vercel and the script-driven editorial content/taxonomy completion phase is implemented, seeded to Neon, and verified locally. The public library is now curated rather than publishing the raw open-azkar snapshot indiscriminately.
+The app is live on Vercel and the script-driven editorial content/taxonomy completion phase is implemented, seeded to Neon, and verified locally and on the live deployment. The public library is now curated rather than publishing the raw open-azkar snapshot indiscriminately.
 
 Completed:
 
@@ -31,16 +31,16 @@ Verification completed on 2026-12-13:
 - `npm run build` — passed.
 - Production smoke checks on port 3102 returned HTTP 200 for `/`, `/duas`, `/categories`, `/occasions`, `/occasions/laylat-al-qadr`, `/duas/sunnah-dua-laylat-al-qadr`, derived-entry details, `/offline`, and `/api/offline-content`.
 - `/api/offline-content` returned 83 duas, 12 categories, and 7 occasions; all 83 entries had verification metadata and none were unpublished.
-- Unpublished sample detail URLs rendered the not-found UI with `noindex`; HTTP remains 200 locally because the root streaming loading shell fixes the status before `notFound()` runs, as documented by Next.js.
+- Unpublished sample detail URLs rendered the not-found UI with `noindex`; HTTP remains 200 because the root streaming loading shell fixes the status before `notFound()` runs, as documented by Next.js.
+- Live Vercel smoke checks returned HTTP 200 for major routes, curated detail pages, `/offline`, and `/api/offline-content`; the deployed API contained 83 duas, 12 categories, 7 occasions, 78 verified entries, and 5 derived entries. Corrected references for Tabarani numbering and Ahmad 17628 were visible on their deployed detail pages.
 
 ## Next up
 
-1. Verify the Vercel deployment immediately after pushing this editorial commit, especially `/categories`, curated detail pages, and `/api/offline-content`, because Neon already contains the new schema/content.
-2. Implement secure database-backed admin authentication, protected `/admin`, dashboard statistics, and CRUD screens as the next major product phase.
-3. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than editing production rows manually.
-4. Add Hijri/date calculation or configurable date handling for occasion pages where appropriate.
-5. If future curation renames existing public slugs, design redirects or aliases before changing them.
-6. Create the first database-backed admin user with `npm run admin:create` when ready to test the authentication flow.
+1. Implement secure database-backed admin authentication, protected `/admin`, dashboard statistics, and CRUD screens as the next major product phase.
+2. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than editing production rows manually.
+3. Add Hijri/date calculation or configurable date handling for occasion pages where appropriate.
+4. If future curation renames existing public slugs, design redirects or aliases before changing them.
+5. Create the first database-backed admin user with `npm run admin:create` when ready to test the authentication flow.
 
 ## Log
 
@@ -52,6 +52,7 @@ Verification completed on 2026-12-13:
 - Re-ran `npm run content:validate`, `npm run lint`, `npm run typecheck`, and `npm run build` successfully.
 - Reseeded Neon and re-ran `npm run db:verify-content`: 106 total entries, 83 published, 78 verified, 5 derived, 23 unpublished audit records, 247 category relations, 8 occasion relations, no missing imported entries, no metadata issues, and no unverified published rows.
 - Restarted the production server on port 3102 and re-ran smoke checks: major routes returned HTTP 200, `/api/offline-content` contained 83 published entries with metadata and 5 derived labels, and a sample unpublished URL exposed the not-found/noindex path.
+- Pushed the editorial commit to GitHub; Vercel deployed successfully and live checks confirmed the curated counts, derived labels, corrected references, editorial notes, offline API metadata, occasion pages, and unpublished noindex behavior.
 
 ### 2026-12-11 — editorial content and taxonomy completion
 
