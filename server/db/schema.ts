@@ -113,6 +113,8 @@ export const admins = pgTable("admins", {
   passwordHash: varchar("password_hash", { length: 255 }).notNull(),
   role: userRoleEnum("role").notNull().default("admin"),
   isActive: boolean("is_active").notNull().default(true),
+  failedLoginAttempts: integer("failed_login_attempts").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -120,6 +122,24 @@ export const admins = pgTable("admins", {
     .defaultNow()
     .$onUpdate(() => new Date()),
 });
+
+export const adminSessions = pgTable(
+  "admin_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    adminId: uuid("admin_id")
+      .notNull()
+      .references(() => admins.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("admin_sessions_admin_idx").on(table.adminId),
+    index("admin_sessions_expires_idx").on(table.expiresAt),
+  ],
+);
 
 export const categoriesRelations = relations(categories, ({ many }) => ({
   duaCategories: many(duaCategories),
@@ -164,3 +184,5 @@ export type Dua = typeof duas.$inferSelect;
 export type NewDua = typeof duas.$inferInsert;
 export type AdminUser = typeof admins.$inferSelect;
 export type NewAdminUser = typeof admins.$inferInsert;
+export type AdminSession = typeof adminSessions.$inferSelect;
+export type NewAdminSession = typeof adminSessions.$inferInsert;

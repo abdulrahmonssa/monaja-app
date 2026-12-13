@@ -2,7 +2,7 @@
 
 ## Current state
 
-The app is live on Vercel and the script-driven editorial content/taxonomy completion phase is implemented, seeded to Neon, and verified locally and on the live deployment. The public library is now curated rather than publishing the raw open-azkar snapshot indiscriminately.
+The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is now implemented and locally verified. The public library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
 
 Completed:
 
@@ -18,7 +18,8 @@ Completed:
 - Original imported numeric slugs remain unchanged, so previously public published links are stable. Entries intentionally removed from publication render the not-found UI with `noindex`; no redirect map is currently required.
 - Detail pages expose the detailed source/reference with a compact reviewed-source check icon plus editorial notes, occasions, and repetition guidance where applicable; full verification metadata remains in the database/API/offline surfaces.
 - Offline cards and `/api/offline-content` expose the same curated metadata and contain only the 83 published entries.
-- `/admin` remains a non-functional planning page pending secure authentication and server-side CRUD.
+- `/admin` is now a protected operational dashboard with database-backed sessions, content statistics, and CRUD screens for duas, categories, and occasions.
+- Migration `0003_right_zemo` adds revocable `admin_sessions` plus failed-login/lockout fields on `admins`; it has been applied to Neon.
 - PWA/offline support, prayer-times card, image generator, local favorites, masonry layouts, Oxlint, and the Munajat brand remain implemented as documented in the log below.
 
 Verification completed on 2026-12-13:
@@ -36,13 +37,28 @@ Verification completed on 2026-12-13:
 
 ## Next up
 
-1. Implement secure database-backed admin authentication, protected `/admin`, dashboard statistics, and CRUD screens as the next major product phase.
-2. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than editing production rows manually.
-3. Add Hijri/date calculation or configurable date handling for occasion pages where appropriate.
-4. If future curation renames existing public slugs, design redirects or aliases before changing them.
-5. Create the first database-backed admin user with `npm run admin:create` when ready to test the authentication flow.
+1. Deploy and verify the admin phase on Vercel, ensuring the hosting environment has a strong `SESSION_SECRET` in addition to `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL`.
+2. Create the first real database-backed admin user with `npm run admin:create`; temporary verification users should not remain in production data.
+3. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than relying on manual admin edits for imported rows.
+4. Add Hijri/date calculation or configurable date handling for occasion pages where appropriate.
+5. If future curation renames existing public slugs, design redirects or aliases before changing them.
 
 ## Log
+
+### 2026-12-13 — secure admin dashboard and content CRUD
+
+- Extended the admin data model with migration `0003_right_zemo`: revocable `admin_sessions` rows plus failed-login counters and temporary lockout timestamps on `admins`, then applied the migration to Neon.
+- Implemented database-backed authentication without JWT dependencies: 256-bit random session tokens are stored only as SHA-256 peppered hashes, while cookies are HttpOnly, SameSite=Lax, seven-day, path-scoped, and Secure in production. Logout revokes the database session and clears the cookie.
+- Added generic login errors, scrypt verification against a dummy hash for unknown users, last-login updates, and a five-failure fifteen-minute temporary account lockout.
+- Added `proxy.ts` for fast optimistic missing-cookie redirects to `/admin/login?next=...`; protected pages and every server action still independently verify the session because Proxy is not the security boundary.
+- Replaced the placeholder `/admin` page with an authenticated shell, dashboard statistics, verification-status breakdown, recent-content list, admin navigation, logout, and editorial seed-overwrite warnings.
+- Implemented protected CRUD for duas, categories, and occasions. Dua editing supports source/grading metadata, publication/featured state, repeat counts, category/occasion relationships, validation errors, and transactional relationship replacement; taxonomy deletion is blocked while linked duas exist.
+- Enforced publication rules inside mutations: only verified or explicitly derived records can publish, published Quran/Sunnah records require the appropriate source metadata, and derived entries require explanatory editorial notes.
+- Converted admin content forms to controlled inputs and added a keyed form remount workaround so React form-action resets do not lose checkbox state after validation errors.
+- Added baseline security response headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and Permissions-Policy) while preserving self-initiated geolocation for prayer times.
+- Browser-verified wrong-password feedback, correct login, `next` redirect preservation, logout/session revocation, dashboard counts, dua create/update/relation/delete flows, category create/update/delete, occasion create/delete, invalid-publication blocking, controlled-form preservation, and cleanup of all temporary content rows.
+- Verified unauthenticated `/admin*` requests now receive HTTP 307 proxy redirects, security headers are present, `/api/offline-content` still returns 83 duas/12 categories/7 occasions with no test rows, and the temporary admin user/sessions were deleted after testing.
+- Reverified `npm run typecheck`, `npm run lint`, and `npm run build` successfully; deployment verification remains the immediate next step.
 
 ### 2026-12-13 — compact source verification indicator
 

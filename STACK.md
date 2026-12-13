@@ -34,6 +34,16 @@
 - PostgreSQL enum `verification_status` plus hadith grading/editorial-note fields on `duas`
 - Local imported-content fallback in `lib/data/local-content.ts` when `DATABASE_URL` is absent; it mirrors the same curated editorial metadata used by database queries
 
+## Admin authentication and management
+
+- Admin users are stored in the PostgreSQL `admins` table with scrypt password hashes, admin/editor roles, active state, failed-login tracking, temporary lockout, and audit timestamps.
+- Admin sessions are revocable database rows in `admin_sessions`; browsers receive only a random 256-bit HttpOnly session token while the database stores a SHA-256 peppered token hash using `SESSION_SECRET`.
+- Session cookies use `httpOnly`, `sameSite=lax`, `path=/`, a seven-day expiry, and `secure` in production.
+- `proxy.ts` performs only optimistic missing-cookie redirects for `/admin`; real authentication and authorization are rechecked in server-rendered admin pages and every protected server action.
+- `/admin` includes statistics plus CRUD screens for duas, categories, and occasions. Dua mutations update taxonomy relationships transactionally and enforce editorial publication rules before saving.
+- Destructive admin actions require an explicit confirmation control; taxonomy deletion is blocked while linked duas exist.
+- Baseline response hardening is configured in `next.config.ts`: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and a restrictive permissions policy that still permits self-initiated geolocation for prayer times.
+
 ## Content import and editorial curation
 
 - Source data snapshot: `data/open-azkar/`
@@ -105,6 +115,7 @@ Never commit `.env` or `.env.local` files. Admin users are stored in the databas
 - Server Components by default.
 - Client Components only for real interactivity such as navigation, clipboard copying, favorites, sharing, and the image editor.
 - Database access stays inside `server/` and must never be imported from client components.
+- Admin mutations are server actions, but they are treated as public POST endpoints: every action independently verifies the database-backed session before validating or mutating content.
 - Public queries may use the local content fallback only when no database connection string exists; once `DATABASE_URL` is configured, content comes from PostgreSQL.
 - Use standard PostgreSQL features so the project can later move from Neon to a self-hosted VPS.
 - Islamic occasion dates must remain configurable or calculated from an appropriate Islamic calendar source; do not hard-code fixed Gregorian dates.

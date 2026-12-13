@@ -2,7 +2,7 @@
 
 Munajat is an Arabic-first Islamic dua platform for browsing carefully curated duas by topic and occasion, searching them, saving them locally as favorites, reading sourced guidance about dua acceptance, and turning duas into shareable PNG images.
 
-The production deployment is currently available at `http://monaja.vercel.app/`. The app uses PostgreSQL/Neon when `DATABASE_URL` is configured and falls back to the same validated curated local content when it is not. The database schema, migration path, editorial seed pipeline, and database-backed admin-user foundation are implemented. The admin area itself is still a planning placeholder and is not a functional authenticated CRUD dashboard yet.
+The production deployment is currently available at `http://monaja.vercel.app/`. The app uses PostgreSQL/Neon when `DATABASE_URL` is configured and falls back to the same validated curated local content when it is not. The database schema, migration path, editorial seed pipeline, secure database-backed admin authentication, protected dashboard, and CRUD management screens are implemented.
 
 ## Features
 
@@ -44,6 +44,7 @@ The production deployment is currently available at `http://monaja.vercel.app/`.
 - Dua detail pages pair the detailed source/reference with a compact reviewed-source check icon, editorial notes, occasions, and repetition guidance where applicable; full verification metadata remains available through the database and offline-content API.
 - 106 reviewed content entries in the import pipeline: 83 are published, while 23 weak, unestablished, duplicate, or non-independent-dua texts are retained internally but hidden from public library surfaces.
 - Expanded taxonomy of 12 categories and 7 occasions with conservative, explicit occasion assignments.
+- Protected `/admin` dashboard with database-backed sessions, content statistics, editorial publication safeguards, and CRUD for duas, categories, and occasions.
 
 ## Current implementation status
 
@@ -53,12 +54,12 @@ Implemented and verified:
 - Script-driven editorial curation, validation, migration, seeding, and database verification against Neon.
 - Verification-aware public detail pages and offline content surfaces.
 - Database-backed admin user storage with scrypt password hashing and the interactive `npm run admin:create` command.
+- Secure admin login/logout, revocable database-backed sessions, account lockout after repeated failures, optimistic `/admin` proxy redirects, server-side authorization checks in every protected page/action, dashboard statistics, and CRUD management screens.
 - Production PWA installation, offline snapshot/library, background caching, offline fallback behavior, and controlled update activation.
 - Production deployment on Vercel.
 
 Still pending:
 
-- Secure admin authentication, protected dashboard, statistics, and CRUD screens.
 - Ongoing scholarly/editorial review as references are re-checked or improved over time.
 - Hijri/date calculation or configurable date handling for occasion pages.
 - Optional slug redirect/compatibility strategy if future curation changes existing public slugs.
@@ -156,7 +157,7 @@ The seed does not create an admin account. Admin users are stored in the `admins
 npm run admin:create
 ```
 
-Secure authentication and admin CRUD still must be implemented before the dashboard is considered functional.
+The same command is used to create the first administrator or rotate an administrator password. Authentication uses revocable database-backed sessions rather than environment variables or static credentials.
 
 ## Imported content source
 
@@ -201,9 +202,10 @@ components/           Reusable UI, layout, dua, image-editor, home, offline, and
 data/open-azkar/      Documented source JSON snapshot from open-azkar
 lib/import/           open-azkar cleaning, editorial curation, classification, and validation logic
 lib/data/             Taxonomy, editorial content, backgrounds, and local fallback content
-server/auth/          Password hashing and future authentication utilities
+server/auth/          Password hashing, database sessions, login/logout actions, and authorization guards
+server/actions/       Protected server actions for admin content mutations
 server/db/            Database connection, schema, and seed logic
-server/queries/       Server-only query modules
+server/queries/       Server-only public and admin query modules
 drizzle/              SQL migrations and Drizzle snapshots
 public/backgrounds/   Generated WebP image-generator backgrounds
 public/brand/         Munajat SVG/PNG standard and maskable brand assets
@@ -225,7 +227,7 @@ Do not add legacy Tailwind configuration unless there is a clear need.
 
 1. Set `DATABASE_URL`, a strong `SESSION_SECRET`, and `NEXT_PUBLIC_SITE_URL` in the hosting environment.
 2. Run `npm run db:migrate`, `npm run db:seed`, and `npm run db:verify-content` against the production database.
-3. Create the first admin user with `npm run admin:create` when admin authentication is implemented.
+3. Create the first admin user with `npm run admin:create`; the command can run locally while targeting the production Neon database through `DATABASE_URL`.
 4. Deploy with `npm run build` and `npm run start`, or use a Next.js-compatible platform such as Vercel.
 5. Update `NEXT_PUBLIC_SITE_URL` to the final public domain so SEO, sitemap, and Open Graph URLs are correct.
 
@@ -233,6 +235,8 @@ Do not add legacy Tailwind configuration unless there is a clear need.
 
 - Never commit `.env`, `.env.local`, tokens, passwords, or connection strings.
 - A real Neon database can be connected through local or hosting environment variables; never print or commit the connection string.
-- `/admin` is not a secure or complete management system yet; do not expose it as a production management workflow until authentication and authorization are implemented.
+- `/admin` is protected by an optimistic proxy cookie check, server-side session verification, and authorization checks inside every mutation. The proxy is only a fast redirect layer, not the security boundary.
+- Admin mutations enforce the publication policy: weak, unestablished, duplicate, non-dua, or unverified records cannot be published, and published Sunnah entries require source, grade, and grading authority metadata.
+- Records with an `external_id` belong to the reproducible editorial import pipeline. Admin edits affect the live database immediately, but re-running the seed can overwrite imported rows unless the repo-controlled curation layer is updated too.
 - The service worker is registered only in production builds, so normal development does not serve stale cached application shells.
 - `npm audit` may report moderate development-only transitive issues in the old drizzle-kit/esbuild dependency chain. Do not run `npm audit fix --force` because npm currently proposes a breaking drizzle-kit downgrade.
