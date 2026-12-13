@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ImageDown } from "lucide-react";
+import { CircleCheck, ImageDown } from "lucide-react";
 import { CopyDuaButton } from "@/components/duas/copy-dua-button";
 import { DuaMasonryGrid } from "@/components/duas/dua-masonry-grid";
 import { FavoriteDuaButton } from "@/components/duas/favorite-dua-button";
@@ -9,7 +9,7 @@ import { ShareDuaButton } from "@/components/duas/share-dua-button";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { duaTypeLabels, verificationStatusLabels } from "@/lib/labels";
+import { duaTypeLabels } from "@/lib/labels";
 import { getPublicDuaBySlug, getSimilarPublicDuas } from "@/server/queries/public-content";
 
 export const dynamic = "force-dynamic";
@@ -69,15 +69,10 @@ export default async function DuaDetailsPage({ params }: DuaDetailsPageProps) {
         <div className="grid gap-4 border-y border-sage-200 py-6 text-charcoal-700 sm:grid-cols-2">
           <div>
             <p className="font-semibold text-charcoal-900">المصدر</p>
-            <p>{dua.source ? `${dua.source}${dua.sourceReference ? ` — ${dua.sourceReference}` : ""}` : "لا يوجد مصدر تفصيلي"}</p>
-          </div>
-          <div>
-            <p className="font-semibold text-charcoal-900">التوثيق</p>
-            <p>
-              {verificationStatusLabels[dua.verificationStatus]}
-              {dua.hadithGrade ? ` — ${dua.hadithGrade}` : ""}
+            <p className="flex items-start gap-2">
+              <CircleCheck className="mt-1 size-5 shrink-0 text-green-600" aria-label="مصدر مراجع تحريريًا" />
+              <span>{dua.source ? `${dua.source}${dua.sourceReference ? ` — ${dua.sourceReference}` : ""}` : "لا يوجد مصدر تفصيلي"}</span>
             </p>
-            {dua.gradingAuthority ? <p className="mt-1 text-sm text-charcoal-500">بحسب: {dua.gradingAuthority}</p> : null}
           </div>
           <div>
             <p className="font-semibold text-charcoal-900">المناسبات</p>

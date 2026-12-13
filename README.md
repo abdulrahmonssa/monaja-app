@@ -41,7 +41,7 @@ The production deployment is currently available at `http://monaja.vercel.app/`.
 - Custom accessible Select component used instead of native selects.
 - Custom scrollbar, readable navigation states, and consistent pointer behavior.
 - Dynamic sitemap generated from current published content.
-- Editorial verification metadata on dua detail pages, including verification status, source/reference, hadith grade, grading authority, editorial notes, occasions, and repetition guidance where applicable.
+- Dua detail pages pair the detailed source/reference with a compact reviewed-source check icon, editorial notes, occasions, and repetition guidance where applicable; full verification metadata remains available through the database and offline-content API.
 - 106 reviewed content entries in the import pipeline: 83 are published, while 23 weak, unestablished, duplicate, or non-independent-dua texts are retained internally but hidden from public library surfaces.
 - Expanded taxonomy of 12 categories and 7 occasions with conservative, explicit occasion assignments.
 

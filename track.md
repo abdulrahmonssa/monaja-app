@@ -16,7 +16,7 @@ Completed:
 - Occasion relationships are deliberately conservative rather than padded with weak/specific unsupported formulas; every occasion has at least one appropriate published entry.
 - Four curated additions use semantic slugs: `sunnah-dua-senses-health`, `sunnah-dua-sleep-trust`, `sunnah-dua-laylat-al-qadr`, and `sunnah-dua-arafah`.
 - Original imported numeric slugs remain unchanged, so previously public published links are stable. Entries intentionally removed from publication render the not-found UI with `noindex`; no redirect map is currently required.
-- Detail pages expose verification status, source/reference, grade, grading authority, editorial notes, occasions, and repetition guidance where applicable.
+- Detail pages expose the detailed source/reference with a compact reviewed-source check icon plus editorial notes, occasions, and repetition guidance where applicable; full verification metadata remains in the database/API/offline surfaces.
 - Offline cards and `/api/offline-content` expose the same curated metadata and contain only the 83 published entries.
 - `/admin` remains a non-functional planning page pending secure authentication and server-side CRUD.
 - PWA/offline support, prayer-times card, image generator, local favorites, masonry layouts, Oxlint, and the Munajat brand remain implemented as documented in the log below.
@@ -43,6 +43,12 @@ Verification completed on 2026-12-13:
 5. Create the first database-backed admin user with `npm run admin:create` when ready to test the authentication flow.
 
 ## Log
+
+### 2026-12-13 — compact source verification indicator
+
+- Simplified dua detail metadata per product feedback: removed the separate «التوثيق»/«موثق» block and placed a green reviewed-source check icon directly beside the detailed source/reference.
+- Kept editorial notes visible where nuance matters, while the full verification status, grade, and grading authority remain stored in PostgreSQL and exposed through `/api/offline-content` rather than cluttering the detail card.
+- Reverified `npm run lint`, `npm run typecheck`, and `npm run build`; production smoke HTML confirmed the verification heading is absent while the green source indicator and editorial notes remain present.
 
 ### 2026-12-13 — final exact-source curation pass
 
