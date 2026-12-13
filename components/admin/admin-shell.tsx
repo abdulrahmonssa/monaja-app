@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { BookOpen, CalendarDays, FolderTree, LayoutDashboard, LogOut } from "lucide-react";
+import { BookOpen, CalendarDays, FolderTree, KeyRound, LayoutDashboard, LogOut } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,6 +13,7 @@ const navigation = [
   { href: "/admin/duas", label: "الأدعية", icon: BookOpen, key: "duas" },
   { href: "/admin/categories", label: "التصنيفات", icon: FolderTree, key: "categories" },
   { href: "/admin/occasions", label: "المناسبات", icon: CalendarDays, key: "occasions" },
+  { href: "/admin/account", label: "الحساب", icon: KeyRound, key: "account" },
 ];
 
 interface AdminShellProps {

@@ -13,6 +13,7 @@ const sessionDurationMs = 7 * 24 * 60 * 60 * 1000;
 
 export interface CurrentAdmin {
   id: string;
+  sessionId: string;
   email: string;
   name: string | null;
   role: "admin" | "editor";
@@ -65,6 +66,7 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
   const [session] = await db
     .select({
       id: admins.id,
+      sessionId: adminSessions.id,
       email: admins.email,
       name: admins.name,
       role: admins.role,

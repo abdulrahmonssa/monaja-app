@@ -40,7 +40,7 @@
 - Admin sessions are revocable database rows in `admin_sessions`; browsers receive only a random 256-bit HttpOnly session token while the database stores a SHA-256 peppered token hash using `SESSION_SECRET`.
 - Session cookies use `httpOnly`, `sameSite=lax`, `path=/`, a seven-day expiry, and `secure` in production.
 - `proxy.ts` performs only optimistic missing-cookie redirects for `/admin`; real authentication and authorization are rechecked in server-rendered admin pages and every protected server action.
-- `/admin` includes statistics plus CRUD screens for duas, categories, and occasions. Dua mutations update taxonomy relationships transactionally and enforce editorial publication rules before saving.
+- `/admin` includes statistics plus CRUD screens for duas, categories, and occasions. Dua mutations update taxonomy relationships transactionally and enforce editorial publication rules before saving. `/admin/account` allows authenticated password rotation, rejects email-identical passwords, and revokes other sessions while preserving the current one.
 - Destructive admin actions require an explicit confirmation control; taxonomy deletion is blocked while linked duas exist.
 - Baseline response hardening is configured in `next.config.ts`: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and a restrictive permissions policy that still permits self-initiated geolocation for prayer times.
 
@@ -67,6 +67,14 @@
 - sharp `0.35.6` is a development-only asset generation dependency
 - Background generation script: `scripts/generate-backgrounds.ts`
 - No backend image processing is planned for version 1
+
+## Islamic calendar and occasion timing
+
+- No external Hijri dependency is currently required; the implementation uses the runtime `Intl` Islamic calendar support, preferring `islamic-umalqura` and falling back to `islamic` when necessary.
+- `lib/islamic-calendar.ts` contains shared formatting/parsing utilities; `components/layout/hijri-date.tsx` renders the footer date after hydration through `useSyncExternalStore` so server/client HTML does not mismatch.
+- `lib/occasion-timing.ts` maps known occasion slugs to Hijri recurrence rules, calculates the current/next occurrence in UTC, and labels results as approximate because actual moon-sighting practice can differ.
+- Friday is treated as a weekly recurrence rather than a fixed Hijri date; Laylat al-Qadr is presented as a search within the last ten nights rather than a falsely certain single date.
+- Admin-entered `start_date`/`end_date` values are explicit Gregorian manual overrides. When both are blank, known built-in occasions use automatic Hijri calculation; custom occasions without a rule simply show no automatic timing.
 
 ## PWA and prayer times
 
@@ -118,4 +126,4 @@ Never commit `.env` or `.env.local` files. Admin users are stored in the databas
 - Admin mutations are server actions, but they are treated as public POST endpoints: every action independently verifies the database-backed session before validating or mutating content.
 - Public queries may use the local content fallback only when no database connection string exists; once `DATABASE_URL` is configured, content comes from PostgreSQL.
 - Use standard PostgreSQL features so the project can later move from Neon to a self-hosted VPS.
-- Islamic occasion dates must remain configurable or calculated from an appropriate Islamic calendar source; do not hard-code fixed Gregorian dates.
+- Islamic occasion dates must remain rule-based or manually configurable; do not replace the Umm al-Qura calculation layer with hard-coded Gregorian dates. Any date presentation must disclose that moon-sighting differences can affect practical observance.

@@ -25,6 +25,7 @@ The production deployment is currently available at `http://monaja.vercel.app/`.
 - `/duas` with search, filters, and pagination.
 - Dua details pages with copy, share, favorite, image-generation links, and similar duas.
 - Category and occasion pages with responsive masonry layouts.
+- A hydration-safe Hijri date in the footer, plus dynamic Umm al-Qura-based occasion timing with admin-configurable Gregorian overrides.
 - `/dua-barriers`, a carefully sourced Arabic guide to nine barriers to dua acceptance with Quran/Sunnah references and practical reflections.
 - `/favorites` using browser `localStorage` only; no accounts are required.
 - Image generator at `/create` with:
@@ -44,7 +45,7 @@ The production deployment is currently available at `http://monaja.vercel.app/`.
 - Dua detail pages pair the detailed source/reference with a compact reviewed-source check icon, editorial notes, occasions, and repetition guidance where applicable; full verification metadata remains available through the database and offline-content API.
 - 106 reviewed content entries in the import pipeline: 83 are published, while 23 weak, unestablished, duplicate, or non-independent-dua texts are retained internally but hidden from public library surfaces.
 - Expanded taxonomy of 12 categories and 7 occasions with conservative, explicit occasion assignments.
-- Protected `/admin` dashboard with database-backed sessions, content statistics, editorial publication safeguards, and CRUD for duas, categories, and occasions.
+- Protected `/admin` dashboard with database-backed sessions, content statistics, editorial publication safeguards, CRUD for duas/categories/occasions, and an account-security screen for password rotation.
 
 ## Current implementation status
 
@@ -54,14 +55,14 @@ Implemented and verified:
 - Script-driven editorial curation, validation, migration, seeding, and database verification against Neon.
 - Verification-aware public detail pages and offline content surfaces.
 - Database-backed admin user storage with scrypt password hashing and the interactive `npm run admin:create` command.
-- Secure admin login/logout, revocable database-backed sessions, account lockout after repeated failures, optimistic `/admin` proxy redirects, server-side authorization checks in every protected page/action, dashboard statistics, and CRUD management screens.
+- Secure admin login/logout, revocable database-backed sessions, account lockout after repeated failures, optimistic `/admin` proxy redirects, server-side authorization checks in every protected page/action, dashboard statistics, CRUD management screens, and password rotation that revokes other sessions.
 - Production PWA installation, offline snapshot/library, background caching, offline fallback behavior, and controlled update activation.
+- Client-local Hijri footer rendering and calculated Islamic occasion timing using the runtime Islamic calendar, with manual date overrides available to admins.
 - Production deployment on Vercel.
 
 Still pending:
 
 - Ongoing scholarly/editorial review as references are re-checked or improved over time.
-- Hijri/date calculation or configurable date handling for occasion pages.
 - Optional slug redirect/compatibility strategy if future curation changes existing public slugs.
 
 

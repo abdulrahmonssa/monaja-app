@@ -2,7 +2,7 @@
 
 ## Current state
 
-The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. The public library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
+The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. Hijri footer/date-aware occasion timing and admin password rotation are implemented locally and are awaiting deployment verification. The public library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
 
 Completed:
 
@@ -20,6 +20,8 @@ Completed:
 - Offline cards and `/api/offline-content` expose the same curated metadata and contain only the 83 published entries.
 - `/admin` is now a protected operational dashboard with database-backed sessions, content statistics, and CRUD screens for duas, categories, and occasions.
 - Migration `0003_right_zemo` adds revocable `admin_sessions` plus failed-login/lockout fields on `admins`; it has been applied to Neon.
+- The footer now renders a hydration-safe browser-local Hijri date. Public occasion cards/details calculate known Hijri recurrence windows through the runtime Islamic calendar, explain moon-sighting approximation, and support explicit admin-entered Gregorian overrides.
+- `/admin/account` now provides password rotation that validates the current password, rejects email-identical/new-same passwords, preserves the current session, and revokes other sessions.
 - PWA/offline support, prayer-times card, image generator, local favorites, masonry layouts, Oxlint, and the Munajat brand remain implemented as documented in the log below.
 
 Verification completed on 2026-12-13:
@@ -39,12 +41,22 @@ Verification completed on 2026-12-13:
 
 ## Next up
 
-1. Create the first real database-backed admin user with `npm run admin:create`; temporary verification users should not remain in production data.
-2. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than relying on manual admin edits for imported rows.
-3. Add Hijri/date calculation or configurable date handling for occasion pages where appropriate.
-4. If future curation renames existing public slugs, design redirects or aliases before changing them.
+1. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than relying on manual admin edits for imported rows.
+2. Periodically rotate admin credentials and prefer long unique passphrases through `/admin/account` or `npm run admin:create`.
+3. If future curation renames existing public slugs, design redirects or aliases before changing them.
 
 ## Log
+
+### 2026-12-13 — Hijri dates, occasion timing, and account security
+
+- Added `lib/islamic-calendar.ts` as a dependency-free runtime Islamic-calendar layer using `Intl`, preferring Umm al-Qura and falling back to the generic Islamic calendar when needed.
+- Added a footer Hijri date rendered client-side through `useSyncExternalStore`, avoiding server/client hydration mismatch while continuing to work offline after the app shell loads.
+- Added `lib/occasion-timing.ts` with Hijri recurrence rules for Ramadan, the last ten nights, Laylat al-Qadr, Arafah, Eid al-Adha, and Eid al-Fitr. Friday is represented as a weekly recurrence, and Laylat al-Qadr is explicitly not presented as a certainly fixed night.
+- Surfaced calculated Hijri and approximate Gregorian timing on public occasion cards and detail pages, with clear Umm al-Qura/moon-sighting caveats. Admin-entered start/end dates now act as deliberate Gregorian manual overrides, and the admin form requires both override dates together.
+- Added `/admin/account` with a password-change flow. The action verifies the current password, enforces the existing minimum length, rejects email-identical passwords and unchanged passwords, preserves the current session, revokes other sessions, and reports success without exposing credential details.
+- Strengthened `npm run admin:create` so future admin passwords cannot exactly match the account email address.
+- Verified utility output for all built-in occasion rules, `npm run typecheck`, `npm run lint`, and `npm run build`. Browser verification on the local production server confirmed the footer resolves to a real Hijri date without a hydration error, occasion pages expose the calculated timing, and `/admin/account` is proxy-protected.
+- Exercised the password-change server action locally with a randomized temporary admin: wrong current passwords were rejected, the correct change succeeded, the current session remained valid, the second session was revoked, the old password no longer logged in, the new password logged in, and all temporary rows were deleted.
 
 ### 2026-12-13 — secure admin dashboard and content CRUD
 

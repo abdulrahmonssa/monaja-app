@@ -36,6 +36,7 @@ async function main() {
 
   if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Enter a valid email address.");
   if (password.length < 12) throw new Error("Password must be at least 12 characters.");
+  if (password.toLowerCase() === email) throw new Error("Password must not be the same as the email address.");
   if (password !== confirmation) throw new Error("Password confirmation does not match.");
 
   const passwordHash = hashPassword(password);

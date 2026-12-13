@@ -19,7 +19,7 @@ export default async function OccasionsPage() {
       <PageHeader
         eyebrow="المناسبات"
         title="أدعية حسب المناسبات الإسلامية"
-        description="لا تعتمد المناسبات على تواريخ ميلادية ثابتة؛ ستكون التواريخ قابلة للإعداد أو الحساب من مصدر تقويم مناسب."
+        description="تُعرض المواعيد بحسب تقويم أم القرى مع إمكانية ضبط موعد مخصص من لوحة التحكم؛ قد يختلف التثبت العملي باختلاف رؤية الهلال."
       />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {occasions.map((occasion) => (

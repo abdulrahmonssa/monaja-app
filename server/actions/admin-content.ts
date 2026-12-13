@@ -241,6 +241,9 @@ function validateTaxonomyForm(formData: FormData) {
   if (kind === "occasion") {
     if (startDate && !datePattern.test(startDate)) addFieldError(fieldErrors, "startDate", "صيغة تاريخ البداية غير صحيحة.");
     if (endDate && !datePattern.test(endDate)) addFieldError(fieldErrors, "endDate", "صيغة تاريخ النهاية غير صحيحة.");
+    if ((startDate && !endDate) || (!startDate && endDate)) {
+      addFieldError(fieldErrors, "endDate", "أدخل تاريخي البداية والنهاية معًا أو اتركهما فارغين للحساب التلقائي.");
+    }
     if (startDate && endDate && endDate < startDate) addFieldError(fieldErrors, "endDate", "تاريخ النهاية يجب ألا يسبق تاريخ البداية.");
   }
 

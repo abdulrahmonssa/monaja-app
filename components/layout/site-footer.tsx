@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 import { BrandMark } from "@/components/layout/brand-mark";
+import { HijriDate } from "@/components/layout/hijri-date";
 
 const currentYear = new Date().getFullYear();
 
@@ -25,8 +26,11 @@ export function SiteFooter() {
           ))}
         </nav>
       </div>
-      <div className="border-t border-sage-200/70 py-4 text-center text-sm text-charcoal-600">
-        جميع الحقوق محفوظة © {currentYear} — {siteConfig.name}
+      <div className="space-y-1 border-t border-sage-200/70 px-4 py-4 text-center text-sm text-charcoal-600">
+        <p>
+          التاريخ الهجري: <HijriDate />
+        </p>
+        <p>جميع الحقوق محفوظة © {currentYear} — {siteConfig.name}</p>
       </div>
     </footer>
   );

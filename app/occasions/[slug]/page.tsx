@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CalendarDays } from "lucide-react";
 import { DuaMasonryGrid } from "@/components/duas/dua-masonry-grid";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { getOccasionTiming } from "@/lib/occasion-timing";
 import { getPublicOccasion, listPublicDuas } from "@/server/queries/public-content";
 
 export const dynamic = "force-dynamic";
@@ -47,12 +49,32 @@ export default async function OccasionDetailsPage({ params, searchParams }: Occa
 
   const page = Math.max(1, Number.parseInt(firstValue(queryParams.page) ?? "1", 10) || 1);
   const duaPage = await listPublicDuas({ occasion: occasion.slug, page, pageSize: 12 });
+  const timing = getOccasionTiming(occasion);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6 lg:px-8">
       <PageHeader eyebrow="مناسبة إسلامية" title={occasion.name} description={occasion.description ?? undefined}>
         <ButtonLink href="/occasions" variant="ghost" size="sm">كل المناسبات</ButtonLink>
       </PageHeader>
+
+      {timing ? (
+        <section aria-label="موعد المناسبة" className="mb-8 rounded-[2rem] border border-sage-200 bg-white/85 p-5 shadow-sm">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sage-100 text-sage-700">
+              <CalendarDays className="size-5" aria-hidden="true" />
+            </span>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-bold text-charcoal-900">{timing.statusLabel}</h2>
+                {timing.isManual ? <span className="rounded-full bg-beige-100 px-3 py-1 text-xs font-bold text-charcoal-700">موعد مخصص</span> : null}
+              </div>
+              <p className="font-semibold leading-7 text-charcoal-800">{timing.hijriLabel}</p>
+              {timing.gregorianLabel ? <p className="text-sm leading-6 text-charcoal-600">ميلاديًا تقريبًا: {timing.gregorianLabel}</p> : null}
+              <p className="text-sm leading-6 text-charcoal-600">{timing.note}</p>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {duaPage.items.length ? (
         <>

@@ -86,15 +86,16 @@ export function TaxonomyForm({ kind, initialValues = {} }: TaxonomyFormProps) {
       ) : (
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="space-y-2">
-            <label htmlFor="startDate" className={adminLabelClasses}>تاريخ البداية الاختياري</label>
+            <label htmlFor="startDate" className={adminLabelClasses}>تجاوز تاريخ البداية الميلادي</label>
             <input id="startDate" name="startDate" type="date" value={values.startDate} onChange={(event) => updateField("startDate", event.target.value)} className={adminInputClasses} />
             <FieldErrors errors={state.fieldErrors?.startDate} />
           </div>
           <div className="space-y-2">
-            <label htmlFor="endDate" className={adminLabelClasses}>تاريخ النهاية الاختياري</label>
+            <label htmlFor="endDate" className={adminLabelClasses}>تجاوز تاريخ النهاية الميلادي</label>
             <input id="endDate" name="endDate" type="date" value={values.endDate} onChange={(event) => updateField("endDate", event.target.value)} className={adminInputClasses} />
             <FieldErrors errors={state.fieldErrors?.endDate} />
           </div>
+          <p className="text-xs leading-5 text-charcoal-500 lg:col-span-2">اترك الحقلين فارغين لاستخدام الحساب الهجري التلقائي عند توفر قاعدة معروفة للمناسبة. لاستخدام موعد مخصص أدخل التاريخين معًا، ويمكن جعلهما متطابقين للمناسبات اليومية الواحدة.</p>
         </div>
       )}
 
