@@ -1,5 +1,7 @@
 export type DuaType = "quran" | "sunnah" | "general";
 
+export type VerificationStatus = "unverified" | "verified" | "derived" | "weak" | "unestablished" | "not_dua" | "duplicate";
+
 export type ImageDimensionKey = "square" | "portrait" | "story";
 
 export interface TaxonomyReference {
@@ -27,6 +29,10 @@ export interface DuaSummary {
   type: DuaType;
   source: string | null;
   sourceReference: string | null;
+  verificationStatus: VerificationStatus;
+  hadithGrade: string | null;
+  gradingAuthority: string | null;
+  editorialNotes: string | null;
   published: boolean;
   featured: boolean;
   repeatCount: number;

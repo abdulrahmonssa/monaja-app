@@ -26,7 +26,7 @@ export const baseCategories: Array<Omit<CategorySummary, "duaCount">> = [
     id: "cat-prophetic",
     name: "أدعية الرسول صلى الله عليه وسلم",
     slug: "prophetic",
-    description: "أدعية نبوية تحتاج مراجعة مصادرها التفصيلية قبل النشر النهائي.",
+    description: "أدعية نبوية محررة مع بيان المصدر والدرجة والتنبيهات عند الحاجة.",
     icon: "book-marked",
   },
   {
@@ -45,17 +45,45 @@ export const baseCategories: Array<Omit<CategorySummary, "duaCount">> = [
   },
   {
     id: "cat-parents",
-    name: "دعاء الوالدين",
+    name: "الوالدين والأسرة",
     slug: "parents",
-    description: "أدعية للوالدين بالرحمة والبر والحفظ.",
+    description: "أدعية للوالدين والأهل والذرية بالرحمة والبر والصلاح.",
     icon: "users",
   },
   {
     id: "cat-ruqyah",
     name: "الرقية الشرعية",
     slug: "ruqyah",
-    description: "آيات وأدعية للرقية والحفظ مع مراجعة المصادر قبل النشر النهائي.",
+    description: "آيات وأدعية للرقية والحفظ مع تمييز الثابت من المستنبط.",
     icon: "shield",
+  },
+  {
+    id: "cat-guidance",
+    name: "الهداية والثبات",
+    slug: "guidance",
+    description: "أدعية طلب الهداية والرشد والثبات على الطاعة.",
+    icon: "compass",
+  },
+  {
+    id: "cat-protection",
+    name: "الحفظ والاستعاذة",
+    slug: "protection",
+    description: "أدعية وأذكار الاستعاذة والتحصين من الشرور.",
+    icon: "shield-check",
+  },
+  {
+    id: "cat-paradise",
+    name: "الجنة والآخرة",
+    slug: "paradise",
+    description: "أدعية سؤال الجنة والنجاة من النار وحسن الخاتمة.",
+    icon: "sparkles",
+  },
+  {
+    id: "cat-knowledge",
+    name: "العلم النافع",
+    slug: "knowledge",
+    description: "أدعية طلب العلم النافع والفهم والحكمة.",
+    icon: "graduation-cap",
   },
 ];
 

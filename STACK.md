@@ -31,15 +31,21 @@
 - Schema: `server/db/schema.ts`
 - Server-only query modules: `server/queries/`
 - `pg_trgm` extension and trigram index for Arabic/fuzzy text search support
-- Local imported-content fallback in `lib/data/local-content.ts` when `DATABASE_URL` is absent
+- PostgreSQL enum `verification_status` plus hadith grading/editorial-note fields on `duas`
+- Local imported-content fallback in `lib/data/local-content.ts` when `DATABASE_URL` is absent; it mirrors the same curated editorial metadata used by database queries
 
-## Content import
+## Content import and editorial curation
 
 - Source data snapshot: `data/open-azkar/`
-- Import/cleaning module: `lib/import/open-azkar.ts`
+- Repo-controlled editorial decision layer: `lib/import/editorial-curation.ts`
+- Import/cleaning/validation module: `lib/import/open-azkar.ts`
 - Validation command: `npm run content:validate`
+- Live database verification command: `npm run db:verify-content`
 - Seed/upsert script: `server/db/seed.ts`
-- Upstream license: CC0 1.0; editorial/source review is still required before production publication
+- Verification metadata stored in PostgreSQL: `verification_status`, `hadith_grade`, `grading_authority`, and `editorial_notes`
+- Publication policy: only `verified` entries and explicitly labeled `derived` entries are public; `weak`, `unestablished`, `not_dua`, and `duplicate` entries remain unpublished audit records
+- Current curated shape: 106 entries, 83 published, 23 unpublished, 12 categories, 7 occasions
+- Upstream license: CC0 1.0; periodic qualified editorial review remains appropriate even though the first script-enforced curation pass is complete
 
 ## Browser-side image generation
 

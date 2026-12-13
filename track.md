@@ -2,119 +2,70 @@
 
 ## Current state
 
-Phase 1 is complete, and the public content/import plus browser image-generation scope requested after it is now implemented and verified locally.
+The app is live on Vercel and the script-driven editorial content/taxonomy completion phase is implemented, seeded to Neon, and verified locally. The public library is now curated rather than publishing the raw open-azkar snapshot indiscriminately.
 
 Completed:
 
-- Product brand updated to «مناجاة» / Munajat with a clean Arabic-meem monogram used in navigation, footer, favicon, Apple touch icon, and reusable SVG/PNG brand assets.
-- Next.js App Router project initialized without a `src` directory.
-- TypeScript strict mode configured.
-- Tailwind CSS v4 configured using the modern CSS-first approach in `app/globals.css`; there is intentionally no `tailwind.config.ts`.
-- Arabic RTL layout, fonts, responsive navigation, footer, cards, badges, buttons, loading/error/not-found states, and SEO files created.
-- Public routes implemented for:
-  - `/`
-  - `/duas`
-  - `/duas/[id]`
-  - `/categories`
-  - `/categories/[slug]`
-  - `/occasions`
-  - `/occasions/[slug]`
-  - `/dua-barriers`
-  - `/favorites`
-  - `/create`
-- `/admin` still exists but is explicitly a non-functional planning page pending secure authentication and server-side CRUD.
-- open-azkar source snapshot copied into `data/open-azkar/` with source/license documentation.
-- Import/cleaning pipeline implemented in `lib/import/open-azkar.ts`.
-- 102 entries validate successfully: 40 Quran, 55 Sunnah, 7 general.
-- Content cleaning removes zero-width characters, tatweel, and excess whitespace; matching normalization strips diacritics and normalizes common Arabic letter variants.
-- Stable `externalId` and slug values are generated for idempotent database seeding.
-- Drizzle schema includes `slug`, `externalId`, `repeatCount`, relationships, indexes, and a `pg_trgm` text-search index.
-- Seed script upserts imported duas by `externalId` and rebuilds category/occasion relationships.
-- Public pages use server-side queries. If `DATABASE_URL` is absent, they use the validated local imported content as a development fallback; if it exists, queries use PostgreSQL.
-- Search, filters, pagination, empty states, dynamic metadata, dynamic sitemap, and similar-dua behavior are implemented.
-- Multi-dua listings render in a responsive masonry-style CSS-columns layout through `components/duas/dua-masonry-grid.tsx`; single featured/detail cards remain normal single-card presentations. Cards no longer repeat source/metadata text that belongs to the details page.
-- Home hero uses a clean editorial layout with human Arabic copy and two actions; on large screens it sits beside a simple bordered Quran-dua quote, while smaller screens stack the content without decorative preview cards, floating chips, feature pills, layered shapes, or heavy visual effects. The home featured-dua section chooses a random published dua on every dynamic request, spans the section content width, and relies on the details action already inside the card. Home categories are limited to six cards while `/categories` shows the full taxonomy.
-- Copy, Web Share/copy fallback, localStorage favorites, and `/favorites` are implemented.
-- Actual WebP backgrounds exist for beige, green, lavender, and ramadan themes in all required dimensions.
-- `/create` supports predefined images, solid-color backgrounds, and user-configured two-color gradients with angle control and presets.
-- `/create` is functional: custom/initial dua text, background mode/selection, dimensions, Arabic font selection, font size, color, alignment, browser-link branding toggle, live preview, PNG download, and image share/download fallback.
-- Download/share actions are placed directly below the preview, and the branding text uses the current browser origin instead of a hard-coded domain.
-- Native HTML selects were replaced by the reusable accessible custom component `components/ui/select.tsx` across `/duas` and `/create`.
-- Global custom scrollbar styling, pointer cursor behavior, and readable active-navigation hover states are implemented.
-- Image export renders at exact target dimensions in the browser without sending text to external services.
-- `/dua-barriers` is a static Arabic editorial page covering nine conservatively framed dua-acceptance barriers with Quran/Sunnah evidence, exact references, grading notes where needed, practical correction guidance, anchor navigation, and a reassurance section against despair. It intentionally omits weak narrations and does not treat sins as automatic permanent rejection.
-- `README.md`, `STACK.md`, `data/open-azkar/README.md`, and `public/backgrounds/README.md` updated.
-- Linting migrated from ESLint to Oxlint `1.96.0` with a typed `oxlint.config.mts`, explicit Next.js/React/React Compiler/TypeScript/import/a11y rule control, warning failure, unused-disable reporting, and a `lint:fix` command. ESLint dependencies/config were removed entirely.
-- Offline-first PWA support now uses separated versioned static/page/data caches, a cached `/api/offline-content` snapshot of all published duas and taxonomies, a searchable `/offline` library, maskable Android icons, app shortcuts, core/static/runtime asset prefetching, visible-link prefetching, offline status messaging, and a user-controlled «تحديث الآن» activation flow. Detail-route shells are intentionally progressive; the full text library is available offline without downloading every detail page at install time.
+- Production deployment exists at `http://monaja.vercel.app/`; the local production build and smoke checks pass before each push.
+- Editorial decisions are repository-controlled in `lib/import/editorial-curation.ts` instead of manual database edits.
+- The curated pipeline now contains 106 entries: 40 Quran, 64 Sunnah, and 2 general entries.
+- Publication policy is enforced by validation: 83 entries are published (78 verified plus 5 transparently derived), while 23 weak, unestablished, duplicate, or non-independent-dua entries remain unpublished audit records.
+- Verification metadata is modeled end-to-end with `verification_status`, `hadith_grade`, `grading_authority`, and `editorial_notes` in TypeScript, PostgreSQL, public queries, detail pages, offline content, and `/api/offline-content`.
+- Neon has migration `0002_faithful_agent_zero` applied and was reseeded successfully: 106 duas, 12 categories, 7 occasions, 247 category relations, and 8 occasion relations.
+- Taxonomy expanded from 8 to 12 categories, including guidance, protection, paradise, and knowledge, with updated descriptions and category icons.
+- Occasion relationships are deliberately conservative rather than padded with weak/specific unsupported formulas; every occasion has at least one appropriate published entry.
+- Four curated additions use semantic slugs: `sunnah-dua-senses-health`, `sunnah-dua-sleep-trust`, `sunnah-dua-laylat-al-qadr`, and `sunnah-dua-arafah`.
+- Original imported numeric slugs remain unchanged, so previously public published links are stable. Entries intentionally removed from publication render the not-found UI with `noindex`; no redirect map is currently required.
+- Detail pages expose verification status, source/reference, grade, grading authority, editorial notes, occasions, and repetition guidance where applicable.
+- Offline cards and `/api/offline-content` expose the same curated metadata and contain only the 83 published entries.
+- `/admin` remains a non-functional planning page pending secure authentication and server-side CRUD.
+- PWA/offline support, prayer-times card, image generator, local favorites, masonry layouts, Oxlint, and the Munajat brand remain implemented as documented in the log below.
 
-Verification completed on 2026-12-10:
+Verification completed on 2026-12-13:
 
-- `npm run content:validate` — passed, 102 imported entries.
-- `npm run lint` — passed with no errors or warnings.
+- `npm run content:validate` — passed with 106 entries, 83 published, 23 unpublished, and 8 occasion relations.
+- `npm run db:seed` — passed against Neon with 106 duas, 12 categories, 7 occasions, 247 category relations, and 8 occasion relations.
+- `npm run db:verify-content` — passed with no missing imported entries, no metadata issues, and no weak/unverified published entries.
+- `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- `npm run db:generate` — passed; no schema drift.
-- `npm run build` — passed; all expected routes generated.
-- `npm run assets:generate` — passed earlier; generated WebP backgrounds successfully.
-- sharp metadata spot-check verified required background dimensions.
-- Production smoke test returned HTTP 200 for `/`, `/duas`, search URLs, paginated duas, dua details, categories, category details, occasions, occasion details, `/favorites`, `/create`, `/create?dua=quran-dua-01`, `/admin`, `/sitemap.xml`, and `/robots.txt`.
-- Browser automation verified `/create` PNG export produces a valid `1080×1080` image, including gradient-background export; sampled pixels confirmed the exported gradient differed across the canvas.
-- Browser automation verified `/create` story export previously produced `1080×1920` before the final rendering refactor; the square export was re-verified after the final refactor.
-- Browser automation verified `/create?dua=quran-dua-01` pre-fills the selected dua.
-- Browser automation verified saving a dua favorite and seeing it on `/favorites`.
-- Local fallback search for `الرقية` returned 12 results.
-- Browser automation verified the custom Select opens, chooses options, submits the category filter, and produces 12 ruqyah results.
-- Browser inspection verified there are zero native `select` elements on `/duas`, active navigation keeps cream text on the sage hover background, buttons compute `cursor: pointer`, and the document scrollbar computes as thin.
-- Browser inspection verified `/categories/quranic` computes two masonry columns at tablet width, uses `break-inside-avoid`, no longer shows source text in cards, and `/duas/sunnah-dua-01` still shows the missing-source editorial notice on the details page.
-- Browser inspection verified the reusable masonry grid on `/duas` (12 cards, two columns), `/` latest duas (3 cards, responsive masonry), `/duas/quran-dua-01` similar duas (2 cards, two columns), `/favorites` after seeding localStorage (2 cards, two columns), and `/categories/quranic` after the shared-component refactor.
-- Browser/HTTP verification for the home redesign confirmed six home category cards versus eight on `/categories`, a full-content-width featured card with only the in-card details action, and eight consecutive `/` responses selecting eight different random featured duas.
-- Browser inspection of the simplified hero confirmed a reduced height, no horizontal overflow at the tested width, no layered decorative preview composition, and a clean editorial quote treatment.
-- Browser inspection of the polished hero copy confirmed the quote remains visible and unchanged, a semantic `h1` is present, the secondary action reads `صمّم صورة دعاء`, and there is no horizontal overflow at mobile width.
-- The prayer-times hydration mismatch was fixed by making the server/client initial state identical and deferring `localStorage` cache restoration until after mount; browser inspection on the development server showed live prayer times with no hydration-error overlay.
-- Oxlint migration verification passed with `npm run lint` and `npm run typecheck`; Oxlint also exposed two render-purity issues, which were fixed by moving the footer year out of render and computing the next prayer when prayer data is loaded rather than during render.
-
-Verification completed on 2026-12-11 for prayer times/PWA:
-
-- `npm run lint`, `npm run typecheck`, and production `npm run build` passed.
-- `/`, `/manifest.webmanifest`, `/sw.js`, and brand icon assets returned HTTP 200.
-- Browser verification showed live Aladhan prayer times, highlighted next prayer, active service worker registration, manifest detection, and cached `/` plus `/duas` for offline reuse.
-
-Verification completed on 2026-12-11 for the enhanced offline/update PWA:
-
-- `npm run lint`, `npm run typecheck`, and production `npm run build` passed; `public/sw.js` also passed a Node syntax check.
-- `/api/offline-content` returned HTTP 200 with 102 duas, 8 categories, 7 occasions, and a generated timestamp.
-- Browser cache inspection after activation showed the three versioned `offline-v2` caches, including dozens of pages/RSC entries, static brand/background/Next.js runtime assets, `/api/offline-content`, and the Aladhan prayer API response.
-- Browser verification confirmed `/offline` renders the saved-library heading, reports 102 of 102 saved duas, and Arabic search for `الرزق` narrows the saved library correctly.
-- Simulated offline browser verification confirmed cached `/duas` remains usable, the offline status message appears, and an unprepared dua detail URL falls back cleanly to `/offline`.
-- Browser verification confirmed the Arabic update prompt appears for a changed service worker; pressing «تحديث الآن» activates it, removes the prompt, and leaves the app controlled with no waiting worker. First-install service-worker activation no longer triggers an unexpected reload.
-
-Verification completed on 2026-12-11 for `/dua-barriers`:
-
-- `npm run lint` — passed with no errors or warnings.
-- `npm run typecheck` and production `npm run build` — passed; `/dua-barriers` generated as a static route.
-- Production smoke test returned HTTP 200 for `/dua-barriers`, `/`, and confirmed the route exists in `/sitemap.xml`.
-- Browser inspection confirmed nine barrier cards, visible Quran/Sunnah evidence references including Sahih Muslim 1015, navigation/footer discovery links, no horizontal overflow at 870px, and a clean calm visual presentation. The final reassurance section was rechecked after replacing the conflicting shared-card background with an explicit sage section so the cream text remains readable.
-
-Not yet done / requires user setup:
-
-- Neon PostgreSQL is connected through `.env.local`; migrations and seed have been applied successfully. The live database currently has 102 duas, 8 categories, 7 occasions, and 140 category relations. Admin users are stored in the database but none have been created yet.
-- Secure admin authentication, protected dashboard, statistics, and CRUD are not implemented.
-- Islamic occasion dates are still nullable placeholders and are not calculated from a Hijri source.
-- The repository is public on GitHub at `abdulrahmonssa/monaja-app`; local `main` tracks `origin/main`.
-
-Known tooling note:
-
-- `npm audit` reports 4 moderate vulnerabilities only in drizzle-kit's deprecated transitive development dependency chain involving old esbuild packages. Production dependencies audit clean. Do not run `npm audit fix --force`; npm currently proposes downgrading drizzle-kit to a breaking old version.
+- `npm run build` — passed.
+- Production smoke checks on port 3102 returned HTTP 200 for `/`, `/duas`, `/categories`, `/occasions`, `/occasions/laylat-al-qadr`, `/duas/sunnah-dua-laylat-al-qadr`, derived-entry details, `/offline`, and `/api/offline-content`.
+- `/api/offline-content` returned 83 duas, 12 categories, and 7 occasions; all 83 entries had verification metadata and none were unpublished.
+- Unpublished sample detail URLs rendered the not-found UI with `noindex`; HTTP remains 200 locally because the root streaming loading shell fixes the status before `notFound()` runs, as documented by Next.js.
 
 ## Next up
 
-1. Choose the deployment platform/domain and configure production `DATABASE_URL`, `SESSION_SECRET`, and `NEXT_PUBLIC_SITE_URL` without sharing secrets in chat.
-2. Deploy the production build and smoke-test public pages against the deployed environment.
-3. Perform editorial verification of every dua text and source before production publication.
-4. Decide whether to implement Phase 4 admin authentication/CRUD next or first improve content taxonomy/occasion assignment.
-5. Create the first database-backed admin user with `npm run admin:create` when ready to test that flow.
-6. Keep the temporary source clone removed; only the documented JSON snapshot in `data/open-azkar/` is part of the project.
+1. Verify the Vercel deployment immediately after pushing this editorial commit, especially `/categories`, curated detail pages, and `/api/offline-content`, because Neon already contains the new schema/content.
+2. Implement secure database-backed admin authentication, protected `/admin`, dashboard statistics, and CRUD screens as the next major product phase.
+3. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than editing production rows manually.
+4. Add Hijri/date calculation or configurable date handling for occasion pages where appropriate.
+5. If future curation renames existing public slugs, design redirects or aliases before changing them.
+6. Create the first database-backed admin user with `npm run admin:create` when ready to test the authentication flow.
 
 ## Log
+
+### 2026-12-13 — final exact-source curation pass
+
+- Completed the remaining exact-reference review before publication: refined the grading transparency for Ibn Majah 3851 and Sahih al-Jami 1278, clarified Tabarani numbering variants for the covering/fear/debt dua, documented its chain caveat, and corrected the Ahmad reference for «اللهم أحسن عاقبتنا» to 17628.
+- Confirmed the intentionally derived Paradise/Fire formulas remain explicitly labeled as derived applications of authentic prophetic instructions rather than verbatim prophetic wording.
+- Removed an accidental empty `nul` artifact from the working tree.
+- Re-ran `npm run content:validate`, `npm run lint`, `npm run typecheck`, and `npm run build` successfully.
+- Reseeded Neon and re-ran `npm run db:verify-content`: 106 total entries, 83 published, 78 verified, 5 derived, 23 unpublished audit records, 247 category relations, 8 occasion relations, no missing imported entries, no metadata issues, and no unverified published rows.
+- Restarted the production server on port 3102 and re-ran smoke checks: major routes returned HTTP 200, `/api/offline-content` contained 83 published entries with metadata and 5 derived labels, and a sample unpublished URL exposed the not-found/noindex path.
+
+### 2026-12-11 — editorial content and taxonomy completion
+
+- Added `lib/import/editorial-curation.ts` as the authoritative repo-controlled editorial layer for every imported entry, replacing the earlier keyword-inference taxonomy approach.
+- Reviewed the raw Quran, Sunnah, and ruqyah inputs; corrected selected composite or imprecise texts, marked Quranic narrative fragments as non-independent duas, excluded weak/unestablished ruqyah material, and made duplicate/composite handling explicit.
+- Added four carefully sourced curated entries for hearing/sight health, sleep trust, Laylat al-Qadr, and Arafah, using semantic slugs while preserving all existing imported numeric slugs.
+- Added verification statuses end-to-end (`verified`, `derived`, `weak`, `unestablished`, `not_dua`, `duplicate`, `unverified`) plus hadith grade, grading authority, and editorial notes.
+- Strengthened validation so every raw entry requires an explicit curation decision, published Quran entries require surah/ayah references, published Sunnah entries require detailed source/grade/authority, and weak/unestablished/non-dua/duplicate entries cannot be published.
+- Expanded taxonomy from 8 to 12 categories and reseeded conservative occasion relationships rather than assigning unsupported occasion-specific formulas.
+- Generated and applied migration `0002_faithful_agent_zero` to Neon, then seeded 106 duas, 12 categories, 7 occasions, 247 category relations, and 8 occasion relations.
+- Surfaced verification metadata, editorial notes, occasions, and repetition guidance on detail pages and in offline cards; `/api/offline-content` now exposes only the 83 published curated entries.
+- Audited slug compatibility: original imported slugs did not change; only four new curated additions introduced semantic slugs. Removed/unpublished entries intentionally render not-found UI with `noindex`, so no redirect map was required in this phase.
+- Reverified `npm run content:validate`, `npm run db:seed`, `npm run db:verify-content`, `npm run lint`, `npm run typecheck`, `npm run build`, production HTTP smoke routes, API counts, derived-entry labeling, and unpublished-entry behavior.
+
 
 ### 2026-12-11 — offline-first PWA and update flow
 

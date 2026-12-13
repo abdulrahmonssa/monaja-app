@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { verificationStatusLabels } from "@/lib/labels";
 import type { CategorySummary, DuaSummary, OccasionSummary } from "@/lib/types";
 
 const snapshotUrl = "/api/offline-content";
@@ -124,9 +125,14 @@ export function OfflineLibrary() {
               </div>
               <p className="font-quran text-xl leading-10 text-charcoal-900">{dua.text}</p>
               {dua.source || dua.sourceReference ? (
-                <p className="mt-4 border-t border-sage-100 pt-3 text-sm leading-6 text-charcoal-600">
-                  {[dua.source, dua.sourceReference].filter(Boolean).join(" — ")}
-                </p>
+                <div className="mt-4 border-t border-sage-100 pt-3 text-sm leading-6 text-charcoal-600">
+                  <p>{[dua.source, dua.sourceReference].filter(Boolean).join(" — ")}</p>
+                  <p className="mt-1 font-semibold text-sage-700">
+                    {verificationStatusLabels[dua.verificationStatus]}
+                    {dua.hadithGrade ? ` — ${dua.hadithGrade}` : ""}
+                  </p>
+                  {dua.editorialNotes ? <p className="mt-2 text-charcoal-500">{dua.editorialNotes}</p> : null}
+                </div>
               ) : null}
             </article>
           ))}

@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 export const duaTypeEnum = pgEnum("dua_type", ["quran", "sunnah", "general"]);
+export const verificationStatusEnum = pgEnum("verification_status", ["unverified", "verified", "derived", "weak", "unestablished", "not_dua", "duplicate"]);
 export const userRoleEnum = pgEnum("user_role", ["admin", "editor"]);
 
 export const categories = pgTable(
@@ -52,6 +53,10 @@ export const duas = pgTable(
     type: duaTypeEnum("type").notNull().default("general"),
     source: varchar("source", { length: 220 }),
     sourceReference: varchar("source_reference", { length: 220 }),
+    verificationStatus: verificationStatusEnum("verification_status").notNull().default("unverified"),
+    hadithGrade: varchar("hadith_grade", { length: 100 }),
+    gradingAuthority: varchar("grading_authority", { length: 180 }),
+    editorialNotes: text("editorial_notes"),
     published: boolean("published").notNull().default(false),
     featured: boolean("featured").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

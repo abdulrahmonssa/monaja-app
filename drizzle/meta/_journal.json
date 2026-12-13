@@ -15,6 +15,13 @@
       "when": 1796994449363,
       "tag": "0001_breezy_leech",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797147131291,
+      "tag": "0002_faithful_agent_zero",
+      "breakpoints": true
     }
   ]
 }

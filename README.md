@@ -1,8 +1,8 @@
 # Munajat
 
-Munajat is an Arabic-first Islamic dua platform for browsing duas by topic and occasion, searching them, saving them locally as favorites, reading carefully sourced guidance about dua acceptance, and turning duas into shareable PNG images.
+Munajat is an Arabic-first Islamic dua platform for browsing carefully curated duas by topic and occasion, searching them, saving them locally as favorites, reading sourced guidance about dua acceptance, and turning duas into shareable PNG images.
 
-The app uses PostgreSQL/Neon when `DATABASE_URL` is configured and falls back to a validated local open-azkar snapshot when it is not. The database schema, migration path, seed pipeline, and database-backed admin-user foundation are implemented. The admin area itself is still a planning placeholder and is not a functional authenticated CRUD dashboard yet.
+The production deployment is currently available at `http://monaja.vercel.app/`. The app uses PostgreSQL/Neon when `DATABASE_URL` is configured and falls back to the same validated curated local content when it is not. The database schema, migration path, editorial seed pipeline, and database-backed admin-user foundation are implemented. The admin area itself is still a planning placeholder and is not a functional authenticated CRUD dashboard yet.
 
 ## Features
 
@@ -40,24 +40,54 @@ The app uses PostgreSQL/Neon when `DATABASE_URL` is configured and falls back to
   - PNG download and Web Share API support.
 - Custom accessible Select component used instead of native selects.
 - Custom scrollbar, readable navigation states, and consistent pointer behavior.
-- Dynamic sitemap generated from current content.
-- 102 imported and validated content entries from open-azkar.
+- Dynamic sitemap generated from current published content.
+- Editorial verification metadata on dua detail pages, including verification status, source/reference, hadith grade, grading authority, editorial notes, occasions, and repetition guidance where applicable.
+- 106 reviewed content entries in the import pipeline: 83 are published, while 23 weak, unestablished, duplicate, or non-independent-dua texts are retained internally but hidden from public library surfaces.
+- Expanded taxonomy of 12 categories and 7 occasions with conservative, explicit occasion assignments.
 
 ## Current implementation status
 
-Implemented and verified locally:
+Implemented and verified:
 
 - Public dua browsing, searching, filtering, pagination, category/occasion discovery, favorites, dua details, editorial barrier guidance, and image generation.
-- Live PostgreSQL/Neon migrations and idempotent open-azkar seeding.
+- Script-driven editorial curation, validation, migration, seeding, and database verification against Neon.
+- Verification-aware public detail pages and offline content surfaces.
 - Database-backed admin user storage with scrypt password hashing and the interactive `npm run admin:create` command.
 - Production PWA installation, offline snapshot/library, background caching, offline fallback behavior, and controlled update activation.
+- Production deployment on Vercel.
 
-Still pending before a full production release:
+Still pending:
 
-- Editorial verification of every dua text, source, grading note, and taxonomy assignment.
-- Occasion-to-dua relationship curation and Hijri/date handling where appropriate.
 - Secure admin authentication, protected dashboard, statistics, and CRUD screens.
-- Production hosting, final domain, and production environment configuration.
+- Ongoing scholarly/editorial review as references are re-checked or improved over time.
+- Hijri/date calculation or configurable date handling for occasion pages.
+- Optional slug redirect/compatibility strategy if future curation changes existing public slugs.
+
+
+## Editorial curation and publication policy
+
+The upstream JSON files remain an unmodified source snapshot. Editorial decisions live separately in `lib/import/editorial-curation.ts`, so source data, reviewed metadata, and exclusions can be audited and updated without hand-editing database rows.
+
+Every imported entry receives one of these statuses:
+
+- `verified` — the published text is Quran or a Sunnah/ruqyah text with a researched source and grading path.
+- `derived` — the wording is transparently derived from an authentic instruction rather than presented as a verbatim prophetic formula; these entries carry explicit editorial notes.
+- `weak` — retained for audit history but not published.
+- `unestablished` — no reliable established source was found; not published.
+- `not_dua` — Quranic narrative/imperative fragments that are not independent supplications; not published.
+- `duplicate` — duplicate or composite overlap retained for traceability; not published.
+- `unverified` — invalid for the curated pipeline and rejected by validation.
+
+Only `verified` and clearly labeled `derived` entries are published. Weak, unestablished, non-dua, and duplicate entries remain in the database/import audit trail but are excluded from public lists, details, sitemap data, and the offline snapshot.
+
+Current curated totals:
+
+- 106 total entries: 40 Quran, 64 Sunnah, 2 general.
+- 83 published entries: 78 verified plus 5 transparently derived.
+- 23 unpublished entries.
+- 12 categories, 7 occasions, 247 category relations, and 8 conservative occasion relations.
+
+Validation enforces the policy in `npm run content:validate`; `npm run db:verify-content` checks the live database for missing imported rows, incomplete metadata, or incorrectly published weak/unverified content.
 
 ## PWA update behavior
 
@@ -112,7 +142,13 @@ npm run db:migrate
 npm run db:seed
 ```
 
-Seeding is idempotent through stable `externalId` values. Re-running it updates imported duas and rebuilds their relationships instead of duplicating them.
+Seeding is idempotent through stable `externalId` values. Re-running it updates imported duas, editorial metadata, taxonomy metadata, and category/occasion relationships instead of duplicating them. After seeding, verify the database state with:
+
+```bash
+npm run db:verify-content
+```
+
+The verifier checks imported-row coverage, required publication metadata, invalid weak/unverified publication, and per-occasion published counts.
 
 The seed does not create an admin account. Admin users are stored in the `admins` database table with bcrypt-independent scrypt password hashes, roles, active state, and audit timestamps. Create or update one interactively with:
 
@@ -134,7 +170,7 @@ Currently used files:
 
 Daily adhkar and Asma ul-Husna files are not imported yet because they need separate content modeling and editorial review. More details are documented in `data/open-azkar/README.md`.
 
-Automated cleaning removes zero-width characters, tatweel, and excess whitespace while generating stable slugs, IDs, and initial topic assignments. This does not replace the required Islamic/editorial verification of every text and source before production publication.
+Automated cleaning removes zero-width characters, tatweel, and excess whitespace while generating stable slugs and IDs. The curation layer then supplies source references, grades, grading authorities, publication status, explanatory notes, categories, occasions, repetition counts, and a small number of explicitly curated additions. Editorial curation is reproducible and script-enforced, but it should still be periodically reviewed by a qualified scholarly editor.
 
 ## Useful commands
 
@@ -150,7 +186,8 @@ Automated cleaning removes zero-width characters, tatweel, and excess whitespace
 | `npm run assets:generate` | Regenerate WebP backgrounds with sharp |
 | `npm run db:generate` | Generate a Drizzle migration from the schema |
 | `npm run db:migrate` | Apply database migrations |
-| `npm run db:seed` | Import or update open-azkar content |
+| `npm run db:seed` | Import or update curated open-azkar content |
+| `npm run db:verify-content` | Verify live database content coverage, metadata, and publication policy |
 | `npm run admin:create` | Create or update a database-backed admin user with a securely hashed password |
 | `npm run db:studio` | Open Drizzle Studio |
 
@@ -162,7 +199,7 @@ app/offline/          Offline fallback page
 app/api/              Offline-content API snapshot
 components/           Reusable UI, layout, dua, image-editor, home, offline, and PWA components
 data/open-azkar/      Documented source JSON snapshot from open-azkar
-lib/import/           open-azkar cleaning, classification, and validation logic
+lib/import/           open-azkar cleaning, editorial curation, classification, and validation logic
 lib/data/             Taxonomy, editorial content, backgrounds, and local fallback content
 server/auth/          Password hashing and future authentication utilities
 server/db/            Database connection, schema, and seed logic
@@ -171,7 +208,7 @@ drizzle/              SQL migrations and Drizzle snapshots
 public/backgrounds/   Generated WebP image-generator backgrounds
 public/brand/         Munajat SVG/PNG standard and maskable brand assets
 public/sw.js          Production service worker
-scripts/              Content validation, admin-user, and asset-generation scripts
+scripts/              Content/database validation, admin-user, and asset-generation scripts
 ```
 
 ## Tailwind CSS v4 note
@@ -187,7 +224,7 @@ Do not add legacy Tailwind configuration unless there is a clear need.
 ## Production deployment checklist
 
 1. Set `DATABASE_URL`, a strong `SESSION_SECRET`, and `NEXT_PUBLIC_SITE_URL` in the hosting environment.
-2. Run `npm run db:migrate` and `npm run db:seed` against the production database.
+2. Run `npm run db:migrate`, `npm run db:seed`, and `npm run db:verify-content` against the production database.
 3. Create the first admin user with `npm run admin:create` when admin authentication is implemented.
 4. Deploy with `npm run build` and `npm run start`, or use a Next.js-compatible platform such as Vercel.
 5. Update `NEXT_PUBLIC_SITE_URL` to the final public domain so SEO, sitemap, and Open Graph URLs are correct.

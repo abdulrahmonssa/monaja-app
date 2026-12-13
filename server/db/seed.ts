@@ -30,8 +30,36 @@ async function main() {
 
   try {
     const result = await db.transaction(async (tx) => {
-      await tx.insert(categories).values(baseCategories.map(({ id, ...category }) => { void id; return category; })).onConflictDoNothing();
-      await tx.insert(occasions).values(baseOccasions.map(({ id, ...occasion }) => { void id; return occasion; })).onConflictDoNothing();
+      await tx.insert(categories).values(baseCategories.map(({ id, ...category }) => { void id; return category; })).onConflictDoUpdate({
+        target: categories.slug,
+        set: {
+          name: sql`excluded."name"`,
+          description: sql`excluded."description"`,
+          icon: sql`excluded."icon"`,
+        },
+      });
+      await tx.insert(occasions).values(baseOccasions.map(({ id, ...occasion }) => { void id; return occasion; })).onConflictDoUpdate({
+        target: occasions.slug,
+        set: {
+          name: sql`excluded."name"`,
+          description: sql`excluded."description"`,
+          startDate: sql`excluded."start_date"`,
+          endDate: sql`excluded."end_date"`,
+        },
+      });
+
+      const currentExternalIds = new Set(importedDuas.map((entry) => entry.externalId));
+      const storedImportedRows = await tx
+        .select({ externalId: duas.externalId })
+        .from(duas)
+        .where(sql`${duas.externalId} is not null`);
+      const staleExternalIds = storedImportedRows
+        .map((entry) => entry.externalId)
+        .filter((externalId): externalId is string => typeof externalId === "string" && !currentExternalIds.has(externalId));
+
+      if (staleExternalIds.length) {
+        await tx.delete(duas).where(inArray(duas.externalId, staleExternalIds));
+      }
 
       const duaValues = importedDuas.map((entry) => ({
         text: entry.text,
@@ -41,6 +69,10 @@ async function main() {
         type: entry.type,
         source: entry.source,
         sourceReference: entry.sourceReference,
+        verificationStatus: entry.verificationStatus,
+        hadithGrade: entry.hadithGrade,
+        gradingAuthority: entry.gradingAuthority,
+        editorialNotes: entry.editorialNotes,
         published: entry.published,
         featured: entry.featured,
       }));
@@ -54,6 +86,10 @@ async function main() {
           type: sql`excluded."type"`,
           source: sql`excluded."source"`,
           sourceReference: sql`excluded."source_reference"`,
+          verificationStatus: sql`excluded."verification_status"`,
+          hadithGrade: sql`excluded."hadith_grade"`,
+          gradingAuthority: sql`excluded."grading_authority"`,
+          editorialNotes: sql`excluded."editorial_notes"`,
           published: sql`excluded."published"`,
           featured: sql`excluded."featured"`,
           updatedAt: new Date(),
@@ -114,6 +150,7 @@ async function main() {
         occasions: storedOccasions.length,
         categoryRelations: categoryRelations.size,
         occasionRelations: occasionRelations.size,
+        staleImportedDuasDeleted: staleExternalIds.length,
       };
     });
 
