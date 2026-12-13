@@ -2,7 +2,7 @@
 
 ## Current state
 
-The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is now implemented and locally verified. The public library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
+The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. The public library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
 
 Completed:
 
@@ -34,14 +34,15 @@ Verification completed on 2026-12-13:
 - `/api/offline-content` returned 83 duas, 12 categories, and 7 occasions; all 83 entries had verification metadata and none were unpublished.
 - Unpublished sample detail URLs rendered the not-found UI with `noindex`; HTTP remains 200 because the root streaming loading shell fixes the status before `notFound()` runs, as documented by Next.js.
 - Live Vercel smoke checks returned HTTP 200 for major routes, curated detail pages, `/offline`, and `/api/offline-content`; the deployed API contained 83 duas, 12 categories, 7 occasions, 78 verified entries, and 5 derived entries. Corrected references for Tabarani numbering and Ahmad 17628 were visible on their deployed detail pages.
+- Live admin deployment checks confirmed unauthenticated `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions` return HTTP 307 to their encoded login `next` URLs; `/admin/login` returns HTTP 200 with noindex metadata, robots.txt disallows `/admin`, and security headers are present.
+- A temporary randomized live-verification admin successfully logged in on Vercel (HTTP 303 plus a session cookie), rendered `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions`, logged out with session revocation, and was deleted afterward. Final database cleanup showed zero admins, zero sessions, and zero admin test duas.
 
 ## Next up
 
-1. Deploy and verify the admin phase on Vercel, ensuring the hosting environment has a strong `SESSION_SECRET` in addition to `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL`.
-2. Create the first real database-backed admin user with `npm run admin:create`; temporary verification users should not remain in production data.
-3. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than relying on manual admin edits for imported rows.
-4. Add Hijri/date calculation or configurable date handling for occasion pages where appropriate.
-5. If future curation renames existing public slugs, design redirects or aliases before changing them.
+1. Create the first real database-backed admin user with `npm run admin:create`; temporary verification users should not remain in production data.
+2. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than relying on manual admin edits for imported rows.
+3. Add Hijri/date calculation or configurable date handling for occasion pages where appropriate.
+4. If future curation renames existing public slugs, design redirects or aliases before changing them.
 
 ## Log
 
@@ -58,7 +59,8 @@ Verification completed on 2026-12-13:
 - Added baseline security response headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and Permissions-Policy) while preserving self-initiated geolocation for prayer times.
 - Browser-verified wrong-password feedback, correct login, `next` redirect preservation, logout/session revocation, dashboard counts, dua create/update/relation/delete flows, category create/update/delete, occasion create/delete, invalid-publication blocking, controlled-form preservation, and cleanup of all temporary content rows.
 - Verified unauthenticated `/admin*` requests now receive HTTP 307 proxy redirects, security headers are present, `/api/offline-content` still returns 83 duas/12 categories/7 occasions with no test rows, and the temporary admin user/sessions were deleted after testing.
-- Reverified `npm run typecheck`, `npm run lint`, and `npm run build` successfully; deployment verification remains the immediate next step.
+- Reverified `npm run typecheck`, `npm run lint`, `npm run build`, `npm run content:validate`, and read-only `npm run db:verify-content` successfully before pushing commit `34cdbbe`.
+- After Vercel deployed the commit, live checks confirmed proxy redirects, noindex/robots protection, security headers, unchanged public offline counts (83 duas, 12 categories, 7 occasions), successful temporary-admin login, authenticated dashboard/CRUD-list rendering, logout/session revocation, and complete cleanup of the temporary admin/session rows. This also confirmed the Vercel environment has a working strong `SESSION_SECRET`.
 
 ### 2026-12-13 — compact source verification indicator
 
