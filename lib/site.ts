@@ -1,9 +1,10 @@
 export const siteConfig = {
   name: "مناجاة",
   description:
-    "منصة عربية هادئة لاستعراض الأدعية الإسلامية وتصميمها ومشاركتها كصور جميلة.",
+    "منصة عربية هادئة لاستعراض الأدعية والأذكار الإسلامية وتصميمها ومشاركتها كصور جميلة.",
   navigation: [
     { href: "/duas", label: "الأدعية" },
+    { href: "/azkar", label: "الأذكار" },
     { href: "/categories", label: "التصنيفات" },
     { href: "/occasions", label: "المناسبات" },
     { href: "/dua-barriers", label: "موانع الإجابة" },

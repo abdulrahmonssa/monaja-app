@@ -2,7 +2,7 @@
 
 ## Current state
 
-The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. Hijri footer/date-aware occasion timing and admin password rotation are implemented, deployed, and verified locally and on Vercel. The public library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
+The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. Hijri footer/date-aware occasion timing and admin password rotation are implemented, deployed, and verified locally and on Vercel. A static-first independent Azkar library with grouped browsing, repetition counters, device-local daily progress, static generation, and offline prefetch coverage is implemented and verified locally; live deployment verification is the immediate next check. The public dua library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
 
 Completed:
 
@@ -22,6 +22,8 @@ Completed:
 - Migration `0003_right_zemo` adds revocable `admin_sessions` plus failed-login/lockout fields on `admins`; it has been applied to Neon.
 - The footer now renders a hydration-safe browser-local Hijri date. Public occasion cards/details calculate known Hijri recurrence windows through the runtime Islamic calendar, explain moon-sighting approximation, and support explicit admin-entered Gregorian overrides.
 - `/admin/account` now provides password rotation that validates the current password, rejects email-identical/new-same passwords, preserves the current session, and revokes other sessions.
+- `/azkar` now exposes 290 athkar from the pinned `1_athkar.json` snapshot, organized from 133 source sections into 13 explicit public groups. Group routes are statically generated, searchable, collapsible, repetition-aware, and include accessible increment/undo/reset controls with device-local progress that resets on a new local day.
+- The home page, main/footer navigation, manifest shortcut, sitemap, offline fallback copy, and service-worker prefetch list include Azkar. All 13 azkar group routes are explicit offline prefetch targets, and service-worker prefetch fetches are time-bounded so slow database/API responses cannot trap installation.
 - PWA/offline support, prayer-times card, image generator, local favorites, masonry layouts, Oxlint, and the Munajat brand remain implemented as documented in the log below.
 
 Verification completed on 2026-12-13:
@@ -39,14 +41,28 @@ Verification completed on 2026-12-13:
 - Live admin deployment checks confirmed unauthenticated `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions` return HTTP 307 to their encoded login `next` URLs; `/admin/login` returns HTTP 200 with noindex metadata, robots.txt disallows `/admin`, and security headers are present.
 - A temporary randomized live-verification admin successfully logged in on Vercel (HTTP 303 plus a session cookie), rendered `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions`, logged out with session revocation, and was deleted afterward. Final database cleanup showed zero admins, zero sessions, and zero admin test duas.
 - Live Hijri/occasion verification after commit `141991f` confirmed the browser-rendered footer Hijri date, compact Ramadan timing, Laylat al-Qadr uncertainty wording, `/admin/account` proxy protection, unchanged offline counts, and a randomized temporary admin login/rendering of the account password form; the temporary admin was deleted afterward.
+- Local Azkar verification before deployment confirmed `npm run content:validate` covers 290 athkar, 13 groups, 1,074 repetitions, and all service-worker routes; `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run db:verify-content` pass. Production smoke checks on port 3107 returned HTTP 200 for `/`, `/azkar`, representative group routes, `/offline`, `/sitemap.xml`, `/manifest.webmanifest`, and `/api/offline-content`; unknown azkar groups return real 404s, the sitemap contains all 13 group URLs, the prayer sections begin in chronological adhan-first order, browser hydration is clean, and counter increments/completion/localStorage persistence work.
 
 ## Next up
 
-1. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than relying on manual admin edits for imported rows.
-2. Periodically rotate admin credentials and prefer long unique passphrases through `/admin/account` or `npm run admin:create`.
-3. If future curation renames existing public slugs, design redirects or aliases before changing them.
+1. Verify the live Vercel Azkar deployment after pushing, including navigation, representative group routes, tracker interaction, sitemap/manifest output, and offline-cache behavior where browser tooling permits.
+2. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than relying on manual admin edits for imported rows. Extend the same care gradually to per-entry athkar source review even though the current azkar pipeline is structurally validated.
+3. Periodically rotate admin credentials and prefer long unique passphrases through `/admin/account` or `npm run admin:create`.
+4. If future curation renames existing public slugs, design redirects or aliases before changing them.
 
 ## Log
+
+### 2026-12-14 — independent Azkar library and repetition tracker
+
+- Imported the pinned upstream `data/open-azkar/1_athkar.json` snapshot (CC0, unchanged) and documented its use in `data/open-azkar/README.md`.
+- Added the independent static-first azkar model in `lib/import/azkar.ts` plus explicit editorial grouping in `lib/import/azkar-curation.ts`. The model validates all 133 source sections and 290 entries, stable upstream IDs/slugs, non-empty text, valid repetition counts, unique mappings, and complete group coverage without mixing azkar into the dua database tables.
+- Normalized star-separated Quranic verses into readable line breaks and normalized Arabic presentation forms in section titles; prayer sections are ordered chronologically beginning with adhan rather than following incidental source ordering.
+- Added `/azkar` with summary statistics, prominent morning/evening entry points, 13 curated group cards, and a transparent data/tracking note. Added statically generated `/azkar/[group]` routes with metadata and real 404 behavior for unknown groups.
+- Added `components/azkar/azkar-group-experience.tsx`: Arabic search, collapsible source sections, repetition-aware cards, accessible progress bars, large increment controls, undo/reset controls, section/group progress, and localStorage persistence keyed by stable upstream IDs. Counts restore after reload and reset when a new local day begins.
+- Added `components/azkar/azkar-group-card.tsx`, home-page daily-ward discovery, main/footer navigation placement after «الأدعية», a manifest shortcut, sitemap routes, offline-page access, and updated product metadata to «مكتبة الأدعية والأذكار الإسلامية».
+- Extended the production service worker with all 13 azkar group prefetch routes and time-bounded prefetch fetches so slow database/API responses cannot indefinitely block service-worker installation. `npm run content:validate` now checks azkar structure and service-worker azkar route coverage.
+- Browser-verified mobile rendering, clean hydration, search narrowing, first-section expansion, chronological prayer ordering, increments through completion, localStorage persistence, and no RTL slash-count ambiguity after changing counters to explicit Arabic «من» phrasing.
+- Verified `npm run lint`, `npm run typecheck`, `npm run content:validate`, `npm run build`, and read-only `npm run db:verify-content`. Production smoke checks on port 3107 passed for the home page, `/azkar`, representative groups, `/offline`, `/sitemap.xml`, `/manifest.webmanifest`, `/api/offline-content`, and real 404 handling for unknown azkar groups.
 
 ### 2026-12-13 — Hijri dates, occasion timing, and account security
 

@@ -4,7 +4,7 @@ import { RefreshCw, WifiOff } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-const precachedRoutes = new Set(["/", "/duas", "/categories", "/occasions", "/dua-barriers", "/favorites", "/create", "/offline"]);
+const precachedRoutes = new Set(["/", "/duas", "/azkar", "/categories", "/occasions", "/dua-barriers", "/favorites", "/create", "/offline"]);
 
 function subscribeToOnlineState(callback: () => void) {
   window.addEventListener("online", callback);

@@ -1,10 +1,25 @@
-const CACHE_VERSION = "2026-12-11-offline-v2";
+const CACHE_VERSION = "2026-12-14-azkar-v3";
 const STATIC_CACHE = `munajat-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `munajat-pages-${CACHE_VERSION}`;
 const DATA_CACHE = `munajat-data-${CACHE_VERSION}`;
 const ALL_CACHES = [STATIC_CACHE, PAGE_CACHE, DATA_CACHE];
 
-const CORE_ROUTES = ["/", "/duas", "/categories", "/occasions", "/dua-barriers", "/favorites", "/create", "/offline"];
+const AZKAR_ROUTES = [
+  "/azkar/morning",
+  "/azkar/evening",
+  "/azkar/prayer",
+  "/azkar/sleep",
+  "/azkar/daily-life",
+  "/azkar/distress",
+  "/azkar/protection",
+  "/azkar/people",
+  "/azkar/weather",
+  "/azkar/food",
+  "/azkar/travel",
+  "/azkar/hajj",
+  "/azkar/tasbih",
+];
+const CORE_ROUTES = ["/", "/duas", "/azkar"].concat(AZKAR_ROUTES, ["/categories", "/occasions", "/dua-barriers", "/favorites", "/create", "/offline"]);
 const STATIC_ASSETS = [
   "/icon.svg",
   "/apple-icon.png",
@@ -66,10 +81,20 @@ async function putInCache(cacheName, request, response, limit) {
   if (limit) await trimCache(cacheName, limit);
 }
 
+async function fetchWithTimeout(input, init = {}, timeoutMs = 7000) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, Object.assign({}, init, { signal: controller.signal }));
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function fetchAndStore(path, cacheName, limit) {
   try {
     const request = new Request(path, { credentials: "same-origin" });
-    const response = await fetch(request);
+    const response = await fetchWithTimeout(request);
     await putInCache(cacheName, request, response, limit);
     return response.ok;
   } catch {
@@ -113,7 +138,7 @@ async function cacheNextRuntimeAssets() {
 
 async function cacheDiscoveryPages() {
   try {
-    const response = await fetch("/sitemap.xml", { cache: "no-store" });
+    const response = await fetchWithTimeout("/sitemap.xml", { cache: "no-store" });
     if (!response.ok) return;
     const xml = await response.text();
     const paths = new Set();
@@ -121,7 +146,7 @@ async function cacheDiscoveryPages() {
     for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
       try {
         const url = new URL(match[1]);
-        if (url.pathname.startsWith("/categories/") || url.pathname.startsWith("/occasions/")) {
+        if (url.pathname.startsWith("/categories/") || url.pathname.startsWith("/occasions/") || url.pathname.startsWith("/azkar/")) {
           paths.add(url.pathname);
         }
       } catch {}

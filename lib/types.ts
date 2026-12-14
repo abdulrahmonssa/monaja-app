@@ -57,3 +57,30 @@ export interface BackgroundAsset {
   sizes: Record<ImageDimensionKey, string>;
   active: boolean;
 }
+
+export interface AzkarGroupSummary {
+  slug: string;
+  name: string;
+  description: string;
+  icon: string;
+  order: number;
+  entryCount: number;
+  sectionCount: number;
+  totalRepetitions: number;
+}
+
+export interface AzkarEntry {
+  id: string;
+  slug: string;
+  text: string;
+  repeatCount: number;
+  groupSlug: string;
+  sectionTitle: string;
+  sectionOrder: number;
+  sortOrder: number;
+}
+
+export interface AzkarSection {
+  title: string;
+  entries: AzkarEntry[];
+}

@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/site";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "مناجاة | مكتبة الأدعية الإسلامية",
+    name: "مناجاة | مكتبة الأدعية والأذكار الإسلامية",
     short_name: siteConfig.name,
     description: siteConfig.description,
     lang: "ar",
@@ -29,6 +29,13 @@ export default function manifest(): MetadataRoute.Manifest {
         short_name: "الأدعية",
         description: "فتح مكتبة الأدعية مباشرة",
         url: "/duas",
+        icons: [{ src: "/brand/munajat-mark-192.png", sizes: "192x192", type: "image/png" }],
+      },
+      {
+        name: "الأذكار",
+        short_name: "الأذكار",
+        description: "فتح أذكار الصباح والمساء والأقسام اليومية",
+        url: "/azkar",
         icons: [{ src: "/brand/munajat-mark-192.png", sizes: "192x192", type: "image/png" }],
       },
       {

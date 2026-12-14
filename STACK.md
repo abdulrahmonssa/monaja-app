@@ -33,6 +33,7 @@
 - `pg_trgm` extension and trigram index for Arabic/fuzzy text search support
 - PostgreSQL enum `verification_status` plus hadith grading/editorial-note fields on `duas`
 - Local imported-content fallback in `lib/data/local-content.ts` when `DATABASE_URL` is absent; it mirrors the same curated editorial metadata used by database queries
+- Azkar use a deliberate static-first independent model rather than PostgreSQL: the pinned `1_athkar.json` snapshot is normalized in `lib/import/azkar.ts`, high-level grouping is explicit in `lib/import/azkar-curation.ts`, and routes are prerendered through `generateStaticParams`
 
 ## Admin authentication and management
 
@@ -49,7 +50,7 @@
 - Source data snapshot: `data/open-azkar/`
 - Repo-controlled editorial decision layer: `lib/import/editorial-curation.ts`
 - Import/cleaning/validation module: `lib/import/open-azkar.ts`
-- Validation command: `npm run content:validate`
+- Validation command: `npm run content:validate` covers both the dua editorial pipeline and the structural azkar dataset/service-worker route coverage
 - Live database verification command: `npm run db:verify-content`
 - Seed/upsert script: `server/db/seed.ts`
 - Verification metadata stored in PostgreSQL: `verification_status`, `hadith_grade`, `grading_authority`, and `editorial_notes`
@@ -78,18 +79,19 @@
 
 ## PWA and prayer times
 
-- Web manifest: `app/manifest.ts`; standard/maskable icons under `public/brand/`, plus app shortcuts for duas/favorites/image creation
+- Web manifest: `app/manifest.ts`; standard/maskable icons under `public/brand/`, plus app shortcuts for duas/azkar/favorites/image creation
 - Production service worker: `public/sw.js`; separated versioned caches for static assets, documents/RSC payloads, and data/API responses
 - Offline snapshot: `/api/offline-content` returns all published duas/categories/occasions and is cached for the searchable `/offline` fallback page
 - Cache behavior: network-first for dynamic documents/RSC/API data, cache-first for immutable `_next/static`, brand, and background assets; bounded cache sizes avoid unlimited device storage growth
-- Background prefetching stores core routes, discovery taxonomy pages, visible internal links, offline data, image backgrounds, and Next.js runtime chunks
-- Offline scope is deliberate: the `/offline` snapshot contains the complete published dua texts and taxonomies, while individual detail-route shells are stored progressively rather than forcing every detail page onto the device during installation
+- Background prefetching stores core routes, all 13 static azkar group routes, discovery taxonomy pages, visible internal links, offline data, image backgrounds, and Next.js runtime chunks; prefetch fetches are time-bounded so a slow database/API response does not trap service-worker installation
+- Offline scope is deliberate: the `/offline` snapshot contains the complete published dua texts and taxonomies, while azkar are available through their explicitly prefetched static routes. Individual dua detail-route shells are stored progressively rather than forcing every detail page onto the device during installation
 - Installed-app UX includes offline status messaging and a user-controlled «تحديث الآن» service-worker activation flow rather than unexpected reloads
 - Prayer times card: Aladhan API, Cairo/Egypt default, optional browser geolocation, localStorage offline cache
 
 ## Client-side visitor state
 
 - Favorites use `localStorage` only; no account or server storage
+- Azkar repetition progress uses `localStorage` only, keyed by stable upstream athkar IDs. Counts are restored after reloads and reset when a new local day begins so daily wards do not show stale progress
 - Sharing uses the Web Share API when available and copy/download fallback behavior otherwise
 - Clipboard copying uses client components only
 - Image branding uses the current browser origin rather than a hard-coded production domain
@@ -124,6 +126,6 @@ Never commit `.env` or `.env.local` files. Admin users are stored in the databas
 - Client Components only for real interactivity such as navigation, clipboard copying, favorites, sharing, and the image editor.
 - Database access stays inside `server/` and must never be imported from client components.
 - Admin mutations are server actions, but they are treated as public POST endpoints: every action independently verifies the database-backed session before validating or mutating content.
-- Public queries may use the local content fallback only when no database connection string exists; once `DATABASE_URL` is configured, content comes from PostgreSQL.
+- Public dua queries may use the local content fallback only when no database connection string exists; once `DATABASE_URL` is configured, dua content comes from PostgreSQL. Azkar are intentionally static-first and do not require a database connection.
 - Use standard PostgreSQL features so the project can later move from Neon to a self-hosted VPS.
 - Islamic occasion dates must remain rule-based or manually configurable; do not replace the Umm al-Qura calculation layer with hard-coded Gregorian dates. Any date presentation must disclose that moon-sighting differences can affect practical observance.

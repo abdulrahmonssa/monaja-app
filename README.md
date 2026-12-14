@@ -1,6 +1,6 @@
 # Munajat
 
-Munajat is an Arabic-first Islamic dua platform for browsing carefully curated duas by topic and occasion, searching them, saving them locally as favorites, reading sourced guidance about dua acceptance, and turning duas into shareable PNG images.
+Munajat is an Arabic-first Islamic dua and adhkar platform for browsing carefully curated duas by topic and occasion, following daily azkar with repetition tracking, saving duas locally as favorites, reading sourced guidance about dua acceptance, and turning duas into shareable PNG images.
 
 The production deployment is currently available at `http://monaja.vercel.app/`. The app uses PostgreSQL/Neon when `DATABASE_URL` is configured and falls back to the same validated curated local content when it is not. The database schema, migration path, editorial seed pipeline, secure database-backed admin authentication, protected dashboard, and CRUD management screens are implemented.
 
@@ -20,8 +20,9 @@ The production deployment is currently available at `http://monaja.vercel.app/`.
   - cache-first immutable Next.js, brand, and image-background assets,
   - an offline content snapshot containing the published duas and taxonomies,
   - a searchable offline library fallback at `/offline`,
-  - background prefetching for core routes, discovery pages, runtime assets, and visible internal links,
+  - background prefetching for core routes, all azkar section pages, discovery pages, runtime assets, and visible internal links,
   - offline status and user-controlled update-ready messages designed for installed mobile use.
+- `/azkar` with 290 athkar organized from 133 source sections into 13 clean groups, including morning, evening, sleep, prayer, travel, food, protection, and tasbih. Each group has collapsible sections, Arabic search, repetition-aware cards, accessible counters, overall/section progress, undo/reset controls, and device-local progress that resets with a new day.
 - `/duas` with search, filters, and pagination.
 - Dua details pages with copy, share, favorite, image-generation links, and similar duas.
 - Category and occasion pages with responsive masonry layouts.
@@ -52,6 +53,7 @@ The production deployment is currently available at `http://monaja.vercel.app/`.
 Implemented and verified:
 
 - Public dua browsing, searching, filtering, pagination, category/occasion discovery, favorites, dua details, editorial barrier guidance, and image generation.
+- Static-first azkar browsing and tracking across `/azkar` and 13 prerendered section routes.
 - Script-driven editorial curation, validation, migration, seeding, and database verification against Neon.
 - Verification-aware public detail pages and offline content surfaces.
 - Database-backed admin user storage with scrypt password hashing and the interactive `npm run admin:create` command.
@@ -95,7 +97,7 @@ Validation enforces the policy in `npm run content:validate`; `npm run db:verify
 
 Installed users do not need to reinstall the app after a normal deployment. When the device is online, the service worker checks for updates, downloads changed assets/data in the background, and dynamic pages use network-first refresh. If the service worker itself changes, the app shows a small «تحديث الآن» prompt; tapping it activates the new version immediately. If the user ignores it, the update normally activates after the installed app is fully closed and opened again. Offline users receive updates only after connectivity returns.
 
-The offline library contains the complete published dua texts and taxonomies, so the content itself remains searchable and readable offline. Full detail-route shells are saved progressively when visited or when prefetched from visible listing links; a detail URL that has not been prepared yet falls back to `/offline` rather than failing with a browser error page.
+The offline library contains the complete published dua texts and taxonomies, so the content itself remains searchable and readable offline. The azkar landing page and all 13 azkar section routes are explicit service-worker prefetch targets because their content is static-first. Full dua detail-route shells are saved progressively when visited or when prefetched from visible listing links; a detail URL that has not been prepared yet falls back to `/offline` rather than failing with a browser error page.
 
 ## Tech stack
 
@@ -166,13 +168,14 @@ Source: [ModatherAli/open-azkar](https://github.com/ModatherAli/open-azkar), lic
 
 Currently used files:
 
+- `1_athkar.json` — used by the independent azkar model.
 - `2_quraan_ad3yah.json`
 - `3_sunnah_ad3yah.json`
 - `4_ruqiya.json`
 
-Daily adhkar and Asma ul-Husna files are not imported yet because they need separate content modeling and editorial review. More details are documented in `data/open-azkar/README.md`.
+The Asma ul-Husna file is not imported yet because it needs separate content modeling and editorial review. More details are documented in `data/open-azkar/README.md`.
 
-Automated cleaning removes zero-width characters, tatweel, and excess whitespace while generating stable slugs and IDs. The curation layer then supplies source references, grades, grading authorities, publication status, explanatory notes, categories, occasions, repetition counts, and a small number of explicitly curated additions. Editorial curation is reproducible and script-enforced, but it should still be periodically reviewed by a qualified scholarly editor.
+Automated cleaning removes zero-width characters, tatweel, and excess whitespace while generating stable slugs and IDs. The dua curation layer then supplies source references, grades, grading authorities, publication status, explanatory notes, categories, occasions, repetition counts, and a small number of explicitly curated additions. Azkar are deliberately not mixed into the dua tables: `lib/import/azkar.ts` validates the pinned athkar snapshot structurally, while `lib/import/azkar-curation.ts` assigns every source section explicitly to one of the public groups. Editorial curation is reproducible and script-enforced, but it should still be periodically reviewed by a qualified scholarly editor.
 
 ## Useful commands
 
@@ -184,7 +187,7 @@ Automated cleaning removes zero-width characters, tatweel, and excess whitespace
 | `npm run lint` | Run Oxlint with warnings treated as failures |
 | `npm run lint:fix` | Apply safe Oxlint autofixes |
 | `npm run typecheck` | Run TypeScript validation |
-| `npm run content:validate` | Validate imported content |
+| `npm run content:validate` | Validate imported duas, azkar structure, and service-worker azkar route coverage |
 | `npm run assets:generate` | Regenerate WebP backgrounds with sharp |
 | `npm run db:generate` | Generate a Drizzle migration from the schema |
 | `npm run db:migrate` | Apply database migrations |
@@ -198,8 +201,9 @@ Automated cleaning removes zero-width characters, tatweel, and excess whitespace
 ```text
 app/                  App Router pages, metadata files, error states, API routes, and PWA manifest
 app/offline/          Offline fallback page
+app/azkar/            Azkar landing and prerendered group pages
 app/api/              Offline-content API snapshot
-components/           Reusable UI, layout, dua, image-editor, home, offline, and PWA components
+components/           Reusable UI, layout, dua, azkar, image-editor, home, offline, and PWA components
 data/open-azkar/      Documented source JSON snapshot from open-azkar
 lib/import/           open-azkar cleaning, editorial curation, classification, and validation logic
 lib/data/             Taxonomy, editorial content, backgrounds, and local fallback content

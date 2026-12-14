@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { azkarGroups } from "@/lib/import/azkar";
 import { getSiteUrl } from "@/lib/site";
 import { listPublicCategories, listPublicDuas, listPublicOccasions } from "@/server/queries/public-content";
 
@@ -12,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listPublicOccasions(),
   ]);
 
-  const staticRoutes = ["", "/duas", "/categories", "/occasions", "/dua-barriers", "/favorites", "/create"].map((path) => ({
+  const staticRoutes = ["", "/duas", "/azkar", "/categories", "/occasions", "/dua-barriers", "/favorites", "/create"].map((path) => ({
     url: `${siteUrl}${path}`,
     lastModified: new Date(),
   }));
@@ -32,5 +33,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(),
   }));
 
-  return [...staticRoutes, ...duaRoutes, ...categoryRoutes, ...occasionRoutes];
+  const azkarRoutes = azkarGroups.map((group) => ({
+    url: `${siteUrl}/azkar/${group.slug}`,
+    lastModified: new Date(),
+  }));
+
+  return [...staticRoutes, ...duaRoutes, ...categoryRoutes, ...occasionRoutes, ...azkarRoutes];
 }

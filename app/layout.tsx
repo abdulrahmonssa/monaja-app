@@ -29,7 +29,7 @@ const notoNaskh = Noto_Naskh_Arabic({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: `${siteConfig.name} | مكتبة الأدعية الإسلامية`,
+    default: `${siteConfig.name} | مكتبة الأدعية والأذكار الإسلامية`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: `${siteConfig.name} | مكتبة الأدعية الإسلامية`,
+    title: `${siteConfig.name} | مكتبة الأدعية والأذكار الإسلامية`,
     description: siteConfig.description,
     url: "/",
     siteName: siteConfig.name,
