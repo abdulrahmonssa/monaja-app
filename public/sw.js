@@ -1,4 +1,4 @@
-const CACHE_VERSION = "2026-12-14-azkar-v6";
+const CACHE_VERSION = "2026-12-14-azkar-v7";
 const STATIC_CACHE = `munajat-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `munajat-pages-${CACHE_VERSION}`;
 const DATA_CACHE = `munajat-data-${CACHE_VERSION}`;
@@ -148,8 +148,13 @@ function cacheBootstrapAssets() {
   return batchSettled(BOOTSTRAP_ASSETS, 7, (path) => fetchAndStore(path, STATIC_CACHE));
 }
 
-function cacheStaticAssets() {
-  return batchSettled(STATIC_ASSETS, 7, (path) => fetchAndStore(path, STATIC_CACHE));
+async function cacheStaticAssets() {
+  const cache = await caches.open(STATIC_CACHE);
+  const missingAssets = [];
+  for (const path of STATIC_ASSETS) {
+    if (!(await cache.match(path))) missingAssets.push(path);
+  }
+  return batchSettled(missingAssets, 7, (path) => fetchAndStore(path, STATIC_CACHE));
 }
 
 async function cacheNextRuntimeAssets(paths = CORE_ROUTES) {
@@ -215,10 +220,9 @@ async function bootstrapOfflineCache() {
 }
 
 async function prefetchCore() {
-  await cacheStaticAssets();
   await batchSettled(CORE_ROUTES, 6, (path) => fetchAndStore(path, PAGE_CACHE, PAGE_CACHE_LIMIT));
-  await Promise.allSettled([prefetchOfflineData(), cacheDiscoveryPages()]);
   await cacheNextRuntimeAssets();
+  await Promise.allSettled([cacheStaticAssets(), prefetchOfflineData(), cacheDiscoveryPages()]);
 }
 
 async function networkFirst(request, cacheName, event, timeoutMs = NETWORK_TIMEOUT_MS) {
