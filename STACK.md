@@ -83,7 +83,8 @@
 - Production service worker: `public/sw.js`; separated versioned caches for static assets, documents/RSC payloads, and data/API responses
 - Offline snapshot: `/api/offline-content` returns all published duas/categories/occasions and is cached for the searchable `/offline` fallback page
 - Cache behavior: network-first for dynamic documents/RSC/API data, cache-first for immutable `_next/static`, brand, and background assets; bounded cache sizes avoid unlimited device storage growth
-- Background prefetching stores core routes, all 13 static azkar group routes, discovery taxonomy pages, visible internal links, offline data, image backgrounds, and Next.js runtime chunks; prefetch fetches are time-bounded so a slow database/API response does not trap service-worker installation
+- Service-worker installation is small and time-bounded (`/offline`, the offline snapshot, bootstrap icons/assets, and runtime assets). After activation, bounded background warm-up stores core routes, all 13 static azkar group routes, discovery taxonomy pages, visible internal links, offline data, image backgrounds, and Next.js runtime chunks
+- Network and Cache API operations are time-bounded, and cache writes are detached from the response path so slow database/API/storage work cannot trap installation, block rendering, or indefinitely delay service-worker update activation
 - Offline scope is deliberate: the `/offline` snapshot contains the complete published dua texts and taxonomies, while azkar are available through their explicitly prefetched static routes. Individual dua detail-route shells are stored progressively rather than forcing every detail page onto the device during installation
 - Installed-app UX includes offline status messaging and a user-controlled «تحديث الآن» service-worker activation flow rather than unexpected reloads
 - Prayer times card: Aladhan API, Cairo/Egypt default, optional browser geolocation, localStorage offline cache

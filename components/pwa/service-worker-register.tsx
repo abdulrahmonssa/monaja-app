@@ -39,6 +39,10 @@ export function ServiceWorkerRegister() {
       reloading = true;
       window.location.reload();
     };
+    const handleControllerChange = () => {
+      navigator.serviceWorker.controller?.postMessage({ type: "WARM_CORE" });
+      reloadAfterActivation();
+    };
 
     const watchInstallingWorker = (worker: ServiceWorker | null) => {
       if (!worker) return;
@@ -49,7 +53,7 @@ export function ServiceWorkerRegister() {
       });
     };
 
-    navigator.serviceWorker.addEventListener("controllerchange", reloadAfterActivation);
+    navigator.serviceWorker.addEventListener("controllerchange", handleControllerChange);
     navigator.serviceWorker
       .register("/sw.js", { updateViaCache: "none" })
       .then((registration) => {
@@ -61,7 +65,7 @@ export function ServiceWorkerRegister() {
       .catch(() => undefined);
 
     return () => {
-      navigator.serviceWorker.removeEventListener("controllerchange", reloadAfterActivation);
+      navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
     };
   }, []);
 

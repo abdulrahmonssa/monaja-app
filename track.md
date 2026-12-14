@@ -2,7 +2,7 @@
 
 ## Current state
 
-The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. Hijri footer/date-aware occasion timing and admin password rotation are implemented, deployed, and verified locally and on Vercel. A static-first independent Azkar library with grouped browsing, repetition counters, device-local daily progress, static generation, and offline prefetch coverage is implemented and verified locally; live deployment verification is the immediate next check. The public dua library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
+The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. Hijri footer/date-aware occasion timing and admin password rotation are implemented, deployed, and verified locally and on Vercel. A static-first independent Azkar library with grouped browsing, repetition counters, device-local daily progress, static generation, and offline prefetch coverage is implemented, pushed, and verified on the live deployment. A follow-up service-worker hardening pass now makes installation/update activation bounded and non-blocking; live verification of that follow-up is the immediate next check. The public dua library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
 
 Completed:
 
@@ -23,10 +23,10 @@ Completed:
 - The footer now renders a hydration-safe browser-local Hijri date. Public occasion cards/details calculate known Hijri recurrence windows through the runtime Islamic calendar, explain moon-sighting approximation, and support explicit admin-entered Gregorian overrides.
 - `/admin/account` now provides password rotation that validates the current password, rejects email-identical/new-same passwords, preserves the current session, and revokes other sessions.
 - `/azkar` now exposes 290 athkar from the pinned `1_athkar.json` snapshot, organized from 133 source sections into 13 explicit public groups. Group routes are statically generated, searchable, collapsible, repetition-aware, and include accessible increment/undo/reset controls with device-local progress that resets on a new local day.
-- The home page, main/footer navigation, manifest shortcut, sitemap, offline fallback copy, and service-worker prefetch list include Azkar. All 13 azkar group routes are explicit offline prefetch targets, and service-worker prefetch fetches are time-bounded so slow database/API responses cannot trap installation.
+- The home page, main/footer navigation, manifest shortcut, sitemap, offline fallback copy, and service-worker prefetch list include Azkar. All 13 azkar group routes are explicit offline prefetch targets. Service-worker installation is now small/time-bounded, cache writes are detached from the response path, and background warm-up/prefetch work has hard time budgets so slow network/database/storage work cannot trap installation or indefinitely delay update activation.
 - PWA/offline support, prayer-times card, image generator, local favorites, masonry layouts, Oxlint, and the Munajat brand remain implemented as documented in the log below.
 
-Verification completed on 2026-12-13:
+Verification completed:
 
 - `npm run content:validate` — passed with 106 entries, 83 published, 23 unpublished, and 8 occasion relations.
 - `npm run db:seed` — passed against Neon with 106 duas, 12 categories, 7 occasions, 247 category relations, and 8 occasion relations.
@@ -42,15 +42,28 @@ Verification completed on 2026-12-13:
 - A temporary randomized live-verification admin successfully logged in on Vercel (HTTP 303 plus a session cookie), rendered `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions`, logged out with session revocation, and was deleted afterward. Final database cleanup showed zero admins, zero sessions, and zero admin test duas.
 - Live Hijri/occasion verification after commit `141991f` confirmed the browser-rendered footer Hijri date, compact Ramadan timing, Laylat al-Qadr uncertainty wording, `/admin/account` proxy protection, unchanged offline counts, and a randomized temporary admin login/rendering of the account password form; the temporary admin was deleted afterward.
 - Local Azkar verification before deployment confirmed `npm run content:validate` covers 290 athkar, 13 groups, 1,074 repetitions, and all service-worker routes; `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run db:verify-content` pass. Production smoke checks on port 3107 returned HTTP 200 for `/`, `/azkar`, representative group routes, `/offline`, `/sitemap.xml`, `/manifest.webmanifest`, and `/api/offline-content`; unknown azkar groups return real 404s, the sitemap contains all 13 group URLs, the prayer sections begin in chronological adhan-first order, browser hydration is clean, and counter increments/completion/localStorage persistence work.
+- Initial live Azkar deployment verification after commit `829428f` confirmed HTTP 200 for `/azkar` and representative groups, 13 sitemap group URLs, the manifest shortcut, unchanged `/api/offline-content` counts (83/12/7), real 404 handling, and a service worker containing all 13 explicit azkar prefetch routes. Fresh-headless live browser verification confirmed clean hydration, counter completion/persistence across reload, service-worker activation, cache population, and offline reopening of `/azkar/morning`.
+- A browser profile with an older controlled live service worker remained blank even for direct live URLs while a fresh profile worked, exposing an update-lifecycle risk in the earlier heavy install/cache-write design. Local headless verification of the hardened worker confirmed fast activation, 41 static/21 page/1 data cache entries during warm-up, offline reopening, an update-ready prompt, user-initiated skip-waiting activation, deletion of old cache namespaces, and no stuck waiting worker.
 
 ## Next up
 
-1. Verify the live Vercel Azkar deployment after pushing, including navigation, representative group routes, tracker interaction, sitemap/manifest output, and offline-cache behavior where browser tooling permits.
+1. Verify the live Vercel deployment of the hardened service worker, including fresh-profile rendering/tracker behavior, service-worker activation/cache namespace, offline reopening, unchanged public counts, and update behavior where practical.
 2. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than relying on manual admin edits for imported rows. Extend the same care gradually to per-entry athkar source review even though the current azkar pipeline is structurally validated.
 3. Periodically rotate admin credentials and prefer long unique passphrases through `/admin/account` or `npm run admin:create`.
 4. If future curation renames existing public slugs, design redirects or aliases before changing them.
 
 ## Log
+
+### 2026-12-14 — service-worker update resilience and azkar accessibility polish
+
+- Initial live verification of the pushed Azkar deployment passed in a fresh headless browser: `/azkar/morning` rendered without hydration errors, the first counter completed and persisted after reload, the production service worker activated, caches populated, and the same route reopened successfully while emulating offline mode.
+- A separate browser profile with an older controlled live service worker stayed blank even for direct live URLs while a fresh profile rendered normally. Although the exact corrupted client state cannot be inspected from outside that profile, the evidence exposed a serious lifecycle risk: the earlier worker performed large install-time prefetching and awaited cache writes in the response path, so slow storage/network work could interfere with rendering and delay activation of fixed workers.
+- Hardened `public/sw.js` and bumped the cache namespace to `2026-12-14-azkar-v6`. Installation now only bootstraps `/offline`, the offline snapshot, essential icons/assets, and runtime assets inside a six-second budget. Larger core/azkar/static warm-up runs after activation in prioritized batches with an eight-second outer budget.
+- Network fetches, prefetch batches, Cache API reads/writes, and cache trimming are now bounded. Cache writes are attached with `event.waitUntil` but removed from the response path, so network responses return immediately instead of waiting for storage. `/sw.js` is bypassed by the fetch handler.
+- `WARM_CORE` is posted when a controller change occurs, and visible-link prefetching is also outer-budgeted. This matters because service-worker `waitUntil` work in the outgoing worker can delay `skipWaiting()` activation; long warm-up work must not hold updates hostage.
+- Improved azkar screen-reader labels so repeated per-section item numbers are disambiguated by their section title.
+- Verified the hardened worker locally with a fresh headless browser: clean `/azkar/morning` hydration, fast service-worker activation, counter completion/persistence, 41 static cache entries, 21 page cache entries, one offline-data entry, and successful offline reopening. A simulated update produced the «تحديث الآن» prompt, activated the new worker after user action, removed old cache namespaces, and left no stuck waiting worker.
+- Updated README/STACK wording for the bounded install, background warm-up, non-blocking cache writes, and update behavior.
 
 ### 2026-12-14 — independent Azkar library and repetition tracker
 

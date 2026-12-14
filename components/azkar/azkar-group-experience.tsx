@@ -90,6 +90,7 @@ interface ZikrCardProps {
 function ZikrCard({ entry, count, onIncrement, onDecrement, onReset }: ZikrCardProps) {
   const completed = count >= entry.repeatCount;
   const progress = (Math.min(count, entry.repeatCount) / entry.repeatCount) * 100;
+  const zikrDescription = `الذكر رقم ${entry.sectionOrder} في باب ${entry.sectionTitle}`;
 
   return (
     <article className={cn("flex h-full flex-col gap-5 rounded-[1.75rem] border bg-white/90 p-5 shadow-soft transition", completed ? "border-sage-500/70" : "border-sage-200/80")}>
@@ -110,17 +111,17 @@ function ZikrCard({ entry, count, onIncrement, onDecrement, onReset }: ZikrCardP
           <span className="text-charcoal-600">التقدم</span>
           <span className={completed ? "text-sage-700" : "text-charcoal-800"}>{Math.min(count, entry.repeatCount)} من {entry.repeatCount}</span>
         </div>
-        <ProgressTrack value={progress} label={`تقدم الذكر رقم ${entry.sectionOrder}`} />
+        <ProgressTrack value={progress} label={`تقدم ${zikrDescription}`} />
         <div className="grid grid-cols-[1fr_auto_auto] gap-2">
-          <Button type="button" onClick={onIncrement} disabled={completed} className="min-h-11" aria-label={`تسجيل تكرار للذكر رقم ${entry.sectionOrder}`}>
+          <Button type="button" onClick={onIncrement} disabled={completed} className="min-h-11" aria-label={`تسجيل تكرار ${zikrDescription}`}>
             {completed ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
             {completed ? "اكتمل الذكر" : entry.repeatCount === 1 ? "تمت القراءة" : "سجّل تكرارًا"}
           </Button>
-          <Button type="button" variant="secondary" onClick={onDecrement} disabled={count === 0} className="min-h-11 px-3" aria-label={`التراجع عن آخر تكرار للذكر رقم ${entry.sectionOrder}`}>
+          <Button type="button" variant="secondary" onClick={onDecrement} disabled={count === 0} className="min-h-11 px-3" aria-label={`التراجع عن آخر تكرار ${zikrDescription}`}>
             <Undo2 className="size-4" aria-hidden="true" />
             تراجع
           </Button>
-          <Button type="button" variant="ghost" onClick={onReset} disabled={count === 0} className="min-h-11 px-3" aria-label={`إعادة عداد الذكر رقم ${entry.sectionOrder}`}>
+          <Button type="button" variant="ghost" onClick={onReset} disabled={count === 0} className="min-h-11 px-3" aria-label={`إعادة عداد ${zikrDescription}`}>
             <RotateCcw className="size-4" aria-hidden="true" />
             إعادة
           </Button>

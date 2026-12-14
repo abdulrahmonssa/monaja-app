@@ -97,6 +97,8 @@ Validation enforces the policy in `npm run content:validate`; `npm run db:verify
 
 Installed users do not need to reinstall the app after a normal deployment. When the device is online, the service worker checks for updates, downloads changed assets/data in the background, and dynamic pages use network-first refresh. If the service worker itself changes, the app shows a small «تحديث الآن» prompt; tapping it activates the new version immediately. If the user ignores it, the update normally activates after the installed app is fully closed and opened again. Offline users receive updates only after connectivity returns.
 
+Service-worker installation is deliberately small and time-bounded. Larger offline warm-up work happens afterward in bounded background batches, and cache writes do not block network responses or update activation. This keeps normal updates responsive even when a database-backed route or device storage is temporarily slow.
+
 The offline library contains the complete published dua texts and taxonomies, so the content itself remains searchable and readable offline. The azkar landing page and all 13 azkar section routes are explicit service-worker prefetch targets because their content is static-first. Full dua detail-route shells are saved progressively when visited or when prefetched from visible listing links; a detail URL that has not been prepared yet falls back to `/offline` rather than failing with a browser error page.
 
 ## Tech stack
