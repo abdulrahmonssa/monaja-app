@@ -86,7 +86,7 @@
 - Service-worker installation is small and time-bounded (`/offline`, the offline snapshot, bootstrap icons/assets, and runtime assets). After activation, bounded background warm-up stores core routes, all 13 static azkar group routes, discovery taxonomy pages, visible internal links, offline data, image backgrounds, and Next.js runtime chunks
 - Network and Cache API operations are time-bounded, and cache writes are detached from the response path so slow database/API/storage work cannot trap installation, block rendering, or indefinitely delay service-worker update activation
 - Offline scope is deliberate: the `/offline` snapshot contains the complete published dua texts and taxonomies, while azkar are available through their explicitly prefetched static routes. Individual dua detail-route shells are stored progressively rather than forcing every detail page onto the device during installation
-- Installed-app UX includes offline status messaging and a user-controlled «تحديث الآن» service-worker activation flow rather than unexpected reloads
+- Installed-app UX includes offline status messaging and a user-controlled «تحديث الآن» service-worker activation flow rather than unexpected reloads; update checks run on registration/navigation, when the app becomes visible/online again, and every 30 minutes while open
 - Prayer times card: Aladhan API, Cairo/Egypt default, optional browser geolocation, localStorage offline cache
 
 ## Client-side visitor state

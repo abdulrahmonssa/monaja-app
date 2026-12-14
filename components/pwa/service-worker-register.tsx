@@ -53,6 +53,8 @@ export function ServiceWorkerRegister() {
       });
     };
 
+    let stopUpdateChecks: () => void = () => undefined;
+
     navigator.serviceWorker.addEventListener("controllerchange", handleControllerChange);
     navigator.serviceWorker
       .register("/sw.js", { updateViaCache: "none" })
@@ -61,10 +63,24 @@ export function ServiceWorkerRegister() {
         if (registration.waiting) setUpdateReady(true);
         watchInstallingWorker(registration.installing);
         registration.addEventListener("updatefound", () => watchInstallingWorker(registration.installing));
+
+        const checkForUpdate = () => {
+          if (!navigator.onLine || document.visibilityState !== "visible") return;
+          registration.update().catch(() => undefined);
+        };
+        const updateInterval = window.setInterval(checkForUpdate, 30 * 60 * 1000);
+        document.addEventListener("visibilitychange", checkForUpdate);
+        window.addEventListener("online", checkForUpdate);
+        stopUpdateChecks = () => {
+          window.clearInterval(updateInterval);
+          document.removeEventListener("visibilitychange", checkForUpdate);
+          window.removeEventListener("online", checkForUpdate);
+        };
       })
       .catch(() => undefined);
 
     return () => {
+      stopUpdateChecks();
       navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
     };
   }, []);

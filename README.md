@@ -95,7 +95,7 @@ Validation enforces the policy in `npm run content:validate`; `npm run db:verify
 
 ## PWA update behavior
 
-Installed users do not need to reinstall the app after a normal deployment. When the device is online, the service worker checks for updates, downloads changed assets/data in the background, and dynamic pages use network-first refresh. If the service worker itself changes, the app shows a small «تحديث الآن» prompt; tapping it activates the new version immediately. If the user ignores it, the update normally activates after the installed app is fully closed and opened again. Offline users receive updates only after connectivity returns.
+Installed users do not need to reinstall the app after a normal deployment. When the device is online, the service worker checks for updates on launch/navigation and periodically while the app is open and visible, downloads changed assets/data in the background, and dynamic pages use network-first refresh. If the service worker itself changes, the app shows a small «تحديث الآن» prompt; tapping it activates the new version immediately. If the user ignores it, the update normally activates after the installed app is fully closed and opened again. Offline users receive updates only after connectivity returns.
 
 Service-worker installation is deliberately small and time-bounded. Larger offline warm-up work happens afterward in bounded background batches, and cache writes do not block network responses or update activation. This keeps normal updates responsive even when a database-backed route or device storage is temporarily slow.
 
