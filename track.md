@@ -2,7 +2,7 @@
 
 ## Current state
 
-The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. Hijri footer/date-aware occasion timing and admin password rotation are implemented locally and are awaiting deployment verification. The public library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
+The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. Hijri footer/date-aware occasion timing and admin password rotation are implemented, deployed, and verified locally and on Vercel. The public library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
 
 Completed:
 
@@ -38,6 +38,7 @@ Verification completed on 2026-12-13:
 - Live Vercel smoke checks returned HTTP 200 for major routes, curated detail pages, `/offline`, and `/api/offline-content`; the deployed API contained 83 duas, 12 categories, 7 occasions, 78 verified entries, and 5 derived entries. Corrected references for Tabarani numbering and Ahmad 17628 were visible on their deployed detail pages.
 - Live admin deployment checks confirmed unauthenticated `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions` return HTTP 307 to their encoded login `next` URLs; `/admin/login` returns HTTP 200 with noindex metadata, robots.txt disallows `/admin`, and security headers are present.
 - A temporary randomized live-verification admin successfully logged in on Vercel (HTTP 303 plus a session cookie), rendered `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions`, logged out with session revocation, and was deleted afterward. Final database cleanup showed zero admins, zero sessions, and zero admin test duas.
+- Live Hijri/occasion verification after commit `141991f` confirmed the browser-rendered footer Hijri date, compact Ramadan timing, Laylat al-Qadr uncertainty wording, `/admin/account` proxy protection, unchanged offline counts, and a randomized temporary admin login/rendering of the account password form; the temporary admin was deleted afterward.
 
 ## Next up
 
@@ -57,6 +58,7 @@ Verification completed on 2026-12-13:
 - Strengthened `npm run admin:create` so future admin passwords cannot exactly match the account email address.
 - Verified utility output for all built-in occasion rules, `npm run typecheck`, `npm run lint`, and `npm run build`. Browser verification on the local production server confirmed the footer resolves to a real Hijri date without a hydration error, occasion pages expose the calculated timing, and `/admin/account` is proxy-protected.
 - Exercised the password-change server action locally with a randomized temporary admin: wrong current passwords were rejected, the correct change succeeded, the current session remained valid, the second session was revoked, the old password no longer logged in, the new password logged in, and all temporary rows were deleted.
+- After Vercel deployment, verified the live footer Hijri date in a browser without hydration errors, live compact occasion timing and Laylat al-Qadr nuance, `/admin/account` redirects for anonymous users, unchanged `/api/offline-content` counts, and successful temporary-admin login plus account-page rendering. Cleanup left one real admin row, zero sessions, and zero temporary verification admins.
 
 ### 2026-12-13 — secure admin dashboard and content CRUD
 
