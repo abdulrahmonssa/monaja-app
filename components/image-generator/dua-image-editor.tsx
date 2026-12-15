@@ -246,7 +246,7 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
             rows={7}
             maxLength={700}
             placeholder="اكتب دعاءك هنا…"
-            className="w-full rounded-3xl border border-sage-200 bg-cream-50 px-4 py-3 font-naskh text-xl leading-9 text-charcoal-900 placeholder:text-charcoal-600/55"
+            className="w-full rounded-3xl border border-sage-200 bg-cream-50 px-4 py-3 font-naskh text-xl leading-9 placeholder:text-charcoal-600/55"
           />
         </div>
 

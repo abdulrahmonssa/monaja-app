@@ -205,7 +205,7 @@ export function AzkarGroupExperience({ group, sections }: AzkarGroupExperiencePr
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="ابحث في نص الذكر أو اسم الباب…"
-              className="w-full rounded-full border border-sage-200 bg-white py-3 pl-4 pr-11 text-charcoal-900 transition placeholder:text-charcoal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500"
+              className="w-full rounded-full border border-sage-200 bg-white py-3 pl-4 pr-11 transition placeholder:text-charcoal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500"
             />
           </div>
 

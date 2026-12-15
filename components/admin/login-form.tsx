@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { FormState } from "@/lib/form-state";
 import { loginAction } from "@/server/auth/auth-actions";
 
-const inputClasses = "w-full rounded-2xl border border-sage-200 bg-white/80 px-4 py-3 text-charcoal-900 shadow-sm transition placeholder:text-charcoal-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500";
+const inputClasses = "w-full rounded-2xl border border-sage-200 bg-white/80 px-4 py-3 shadow-sm transition placeholder:text-charcoal-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500";
 
 export function AdminLoginForm({ next = "/admin" }: { next?: string }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(loginAction, {});

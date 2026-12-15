@@ -101,7 +101,7 @@ export function OfflineLibrary() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="مثال: الرزق، الخوف، سورة البقرة…"
-            className="w-full rounded-full border border-sage-200 bg-cream-50 py-3 pl-4 pr-11 text-charcoal-900 transition placeholder:text-charcoal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500"
+            className="w-full rounded-full border border-sage-200 bg-cream-50 py-3 pl-4 pr-11 transition placeholder:text-charcoal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500"
           />
         </div>
         <p className="mt-3 text-sm text-charcoal-600">

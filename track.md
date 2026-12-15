@@ -25,6 +25,7 @@ Completed:
 - `/azkar` now exposes 290 athkar from the pinned `1_athkar.json` snapshot, organized from 133 source sections into 13 explicit public groups. Group routes are statically generated, searchable, collapsible, repetition-aware, and include accessible increment/undo/reset controls with device-local progress that resets on a new local day.
 - The home page, main/footer navigation, manifest shortcut, sitemap, offline fallback copy, and service-worker prefetch list include Azkar. All 13 azkar group routes are explicit offline prefetch targets. Service-worker installation is now small/time-bounded, cache writes are detached from the response path, and background warm-up/prefetch work has hard time budgets so slow network/database/storage work cannot trap installation or indefinitely delay update activation.
 - PWA/offline support, prayer-times card, image generator, local favorites, masonry layouts, Oxlint, and the Munajat brand remain implemented as documented in the log below.
+- Form controls rely on the inherited charcoal foreground; placeholder utilities are the only text-color declarations on those controls, avoiding redundant Tailwind color-conflict diagnostics without changing the visual design.
 
 Verification completed:
 
@@ -53,6 +54,13 @@ Verification completed:
 4. If future curation renames existing public slugs, design redirects or aliases before changing them.
 
 ## Log
+
+### 2026-12-15 — Tailwind form-control color cleanup
+
+- Resolved the placeholder/text color conflict pattern across search inputs, admin inputs, the offline-library search, the azkar search, and the image-editor textarea. Controls already inherit `text-charcoal-900` from the root body color and Tailwind preflight, so the redundant per-control utility was removed while keeping the intentional muted `placeholder:` colors unchanged.
+- This removes IDE Tailwind class-conflict diagnostics such as the `/duas` warning without changing the visual design or placeholder behavior.
+- Preserved the user's concurrent radius cleanup in `/duas` and occasion timing cards, changing only the redundant text-color utility in the affected form controls.
+- Verified `npm run lint`, `npm run typecheck`, and `npm run build` successfully.
 
 ### 2026-12-15 — clean dua/azkar separation
 

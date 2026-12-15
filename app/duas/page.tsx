@@ -74,7 +74,7 @@ export default async function DuasPage({ searchParams }: DuasPageProps) {
         <ButtonLink href="/azkar" variant="outline" size="sm">استعراض مكتبة الأذكار</ButtonLink>
       </PageHeader>
 
-      <form className="mb-8 grid gap-3 rounded-[var(--radius-card)] border border-sage-200 bg-white/75 p-4 shadow-sm md:grid-cols-[1.4fr_1fr_1fr_1fr_auto]" role="search">
+      <form className="mb-8 grid gap-3 rounded-4xl border border-sage-200 bg-white/75 p-4 shadow-sm md:grid-cols-[1.4fr_1fr_1fr_1fr_auto]" role="search">
         <label className="sr-only" htmlFor="dua-search">ابحث في الأدعية</label>
         <input
           id="dua-search"
@@ -82,7 +82,7 @@ export default async function DuasPage({ searchParams }: DuasPageProps) {
           type="search"
           defaultValue={query}
           placeholder="ابحث في نص الدعاء أو المصدر…"
-          className="rounded-full border border-sage-200 bg-cream-50 px-4 py-2.5 text-charcoal-900 placeholder:text-charcoal-600/70"
+          className="rounded-full border border-sage-200 bg-cream-50 px-4 py-2.5 placeholder:text-charcoal-600/70"
         />
 
         <label className="sr-only" htmlFor="category-filter">التصنيف</label>

@@ -64,7 +64,7 @@ export default async function OccasionDetailsPage({ params, searchParams }: Occa
       </PageHeader>
 
       {timing ? (
-        <section aria-label="موعد المناسبة" className="mb-8 rounded-[2rem] border border-sage-200 bg-white/85 p-5 shadow-sm">
+        <section aria-label="موعد المناسبة" className="mb-8 rounded-4xl border border-sage-200 bg-white/85 p-5 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sage-100 text-sage-700">
               <CalendarDays className="size-5" aria-hidden="true" />
