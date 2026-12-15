@@ -2,22 +2,22 @@
 
 ## Current state
 
-The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. Hijri footer/date-aware occasion timing and admin password rotation are implemented, deployed, and verified locally and on Vercel. A static-first independent Azkar library with grouped browsing, repetition counters, device-local daily progress, static generation, and offline prefetch coverage is implemented, pushed, and verified on the live deployment. A follow-up service-worker hardening pass now makes installation/update activation bounded and non-blocking and is deployed and verified on Vercel. The public dua library remains curated rather than publishing the raw open-azkar snapshot indiscriminately.
+The app is live on Vercel, the script-driven editorial content/taxonomy completion phase is verified, and the secure database-backed admin authentication/dashboard/CRUD phase is implemented, deployed, and verified locally and on Vercel. Hijri footer/date-aware occasion timing and admin password rotation are implemented, deployed, and verified locally and on Vercel. A static-first independent Azkar library with grouped browsing, repetition counters, device-local daily progress, static generation, and offline prefetch coverage is implemented, pushed, and verified on the live deployment. A follow-up service-worker hardening pass makes installation/update activation bounded and non-blocking and is deployed and verified on Vercel. The public dua library is now explicitly separated from `/azkar`: entries whose normalized text is already represented in the independent azkar dataset remain hidden duplicate audit records rather than appearing in both libraries.
 
 Completed:
 
 - Production deployment exists at `http://monaja.vercel.app/`; the local production build and smoke checks pass before each push.
 - Editorial decisions are repository-controlled in `lib/import/editorial-curation.ts` instead of manual database edits.
 - The curated pipeline now contains 106 entries: 40 Quran, 64 Sunnah, and 2 general entries.
-- Publication policy is enforced by validation: 83 entries are published (78 verified plus 5 transparently derived), while 23 weak, unestablished, duplicate, or non-independent-dua entries remain unpublished audit records.
+- Publication policy is enforced by validation: 55 independent entries are published (51 verified plus 4 transparently derived), while 51 weak, unestablished, duplicate/azkar-relocated, or non-independent-dua entries remain unpublished audit records.
 - Verification metadata is modeled end-to-end with `verification_status`, `hadith_grade`, `grading_authority`, and `editorial_notes` in TypeScript, PostgreSQL, public queries, detail pages, offline content, and `/api/offline-content`.
-- Neon has migration `0002_faithful_agent_zero` applied and was reseeded successfully: 106 duas, 12 categories, 7 occasions, 247 category relations, and 8 occasion relations.
+- Neon has migration `0002_faithful_agent_zero` applied and was reseeded successfully after separation: 106 duas, 12 categories, 7 occasions, 247 category relations, and 5 published occasion relations.
 - Taxonomy expanded from 8 to 12 categories, including guidance, protection, paradise, and knowledge, with updated descriptions and category icons.
-- Occasion relationships are deliberately conservative rather than padded with weak/specific unsupported formulas; every occasion has at least one appropriate published entry.
-- Four curated additions use semantic slugs: `sunnah-dua-senses-health`, `sunnah-dua-sleep-trust`, `sunnah-dua-laylat-al-qadr`, and `sunnah-dua-arafah`.
+- Occasion relationships are deliberately conservative rather than padded with weak/specific unsupported formulas. Arafah, Eid al-Adha, and Friday currently have no independent general-dua rows after separation; their empty states explain the boundary and deep-link users to the appropriate azkar library instead of duplicating azkar content.
+- Four curated additions use semantic slugs: `sunnah-dua-senses-health` and `sunnah-dua-laylat-al-qadr` remain published, while `sunnah-dua-sleep-trust` and `sunnah-dua-arafah` are retained as hidden duplicate audit records because their texts are represented in `/azkar`.
 - Original imported numeric slugs remain unchanged, so previously public published links are stable. Entries intentionally removed from publication render the not-found UI with `noindex`; no redirect map is currently required.
 - Detail pages expose the detailed source/reference with a compact reviewed-source check icon plus editorial notes, occasions, and repetition guidance where applicable; full verification metadata remains in the database/API/offline surfaces.
-- Offline cards and `/api/offline-content` expose the same curated metadata and contain only the 83 published entries.
+- Offline cards and `/api/offline-content` expose the same curated metadata and contain only the 55 published independent dua entries.
 - `/admin` is now a protected operational dashboard with database-backed sessions, content statistics, and CRUD screens for duas, categories, and occasions.
 - Migration `0003_right_zemo` adds revocable `admin_sessions` plus failed-login/lockout fields on `admins`; it has been applied to Neon.
 - The footer now renders a hydration-safe browser-local Hijri date. Public occasion cards/details calculate known Hijri recurrence windows through the runtime Islamic calendar, explain moon-sighting approximation, and support explicit admin-entered Gregorian overrides.
@@ -28,18 +28,18 @@ Completed:
 
 Verification completed:
 
-- `npm run content:validate` — passed with 106 entries, 83 published, 23 unpublished, and 8 occasion relations.
-- `npm run db:seed` — passed against Neon with 106 duas, 12 categories, 7 occasions, 247 category relations, and 8 occasion relations.
+- `npm run content:validate` — passed with 106 entries, 55 published, 51 unpublished, 28 explicit azkar relocations, and 5 occasion relations.
+- `npm run db:seed` — passed against Neon with 106 duas, 12 categories, 7 occasions, 247 category relations, and 5 occasion relations.
 - `npm run db:verify-content` — passed with no missing imported entries, no metadata issues, and no weak/unverified published entries.
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
 - `npm run build` — passed.
-- Production smoke checks on port 3102 returned HTTP 200 for `/`, `/duas`, `/categories`, `/occasions`, `/occasions/laylat-al-qadr`, `/duas/sunnah-dua-laylat-al-qadr`, derived-entry details, `/offline`, and `/api/offline-content`.
-- `/api/offline-content` returned 83 duas, 12 categories, and 7 occasions; all 83 entries had verification metadata and none were unpublished.
+- Production smoke checks on port 3103 returned HTTP 200 for `/`, `/duas`, `/categories`, `/occasions`, `/occasions/laylat-al-qadr`, `/duas/sunnah-dua-laylat-al-qadr`, derived-entry details, `/offline`, and `/api/offline-content`.
+- `/api/offline-content` returned 55 duas, 12 categories, and 7 occasions; all 55 entries had verification metadata and none were unpublished or duplicate/azkar-relocated rows.
 - Unpublished sample detail URLs rendered the not-found UI with `noindex`; HTTP remains 200 because the root streaming loading shell fixes the status before `notFound()` runs, as documented by Next.js.
-- Live Vercel smoke checks returned HTTP 200 for major routes, curated detail pages, `/offline`, and `/api/offline-content`; the deployed API contained 83 duas, 12 categories, 7 occasions, 78 verified entries, and 5 derived entries. Corrected references for Tabarani numbering and Ahmad 17628 were visible on their deployed detail pages.
+- Live Vercel smoke checks returned HTTP 200 for major routes, curated detail pages, `/offline`, and `/api/offline-content`; the deployed separation API contained 55 duas, 12 categories, 7 occasions, 51 verified entries, 4 derived entries, zero duplicate rows, and zero unpublished rows. Moved slugs were absent from the API and sitemap while still rendering noindex not-found detail paths.
 - Live admin deployment checks confirmed unauthenticated `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions` return HTTP 307 to their encoded login `next` URLs; `/admin/login` returns HTTP 200 with noindex metadata, robots.txt disallows `/admin`, and security headers are present.
-- A temporary randomized live-verification admin successfully logged in on Vercel (HTTP 303 plus a session cookie), rendered `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions`, logged out with session revocation, and was deleted afterward. Final database cleanup showed zero admins, zero sessions, and zero admin test duas.
+- A temporary randomized live-verification admin successfully logged in on Vercel (HTTP 303 plus a session cookie), rendered `/admin`, `/admin/duas`, `/admin/categories`, and `/admin/occasions`, logged out with session revocation, and was deleted afterward. Final database cleanup showed zero temporary verification admins, zero leftover test sessions, and zero admin test duas; the real admin account is managed separately by the site owner.
 - Live Hijri/occasion verification after commit `141991f` confirmed the browser-rendered footer Hijri date, compact Ramadan timing, Laylat al-Qadr uncertainty wording, `/admin/account` proxy protection, unchanged offline counts, and a randomized temporary admin login/rendering of the account password form; the temporary admin was deleted afterward.
 - Local Azkar verification before deployment confirmed `npm run content:validate` covers 290 athkar, 13 groups, 1,074 repetitions, and all service-worker routes; `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run db:verify-content` pass. Production smoke checks on port 3107 returned HTTP 200 for `/`, `/azkar`, representative group routes, `/offline`, `/sitemap.xml`, `/manifest.webmanifest`, and `/api/offline-content`; unknown azkar groups return real 404s, the sitemap contains all 13 group URLs, the prayer sections begin in chronological adhan-first order, browser hydration is clean, and counter increments/completion/localStorage persistence work.
 - Initial live Azkar deployment verification after commit `829428f` confirmed HTTP 200 for `/azkar` and representative groups, 13 sitemap group URLs, the manifest shortcut, unchanged `/api/offline-content` counts (83/12/7), real 404 handling, and a service worker containing all 13 explicit azkar prefetch routes. Fresh-headless live browser verification confirmed clean hydration, counter completion/persistence across reload, service-worker activation, cache population, and offline reopening of `/azkar/morning`.
@@ -48,10 +48,23 @@ Verification completed:
 ## Next up
 
 1. Continue periodic qualified scholarly review of grading disagreements and editorial notes; update `lib/import/editorial-curation.ts` rather than relying on manual admin edits for imported rows. Extend the same care gradually to per-entry athkar source review even though the current azkar pipeline is structurally validated.
-2. Periodically rotate admin credentials and prefer long unique passphrases through `/admin/account` or `npm run admin:create`.
-3. If future curation renames existing public slugs, design redirects or aliases before changing them.
+2. If future review identifies additional fixed-time or ritual duas that belong in `/azkar` but are missing there, extend the independent azkar curation pipeline first rather than republishing those formulas in `/duas`.
+3. Periodically rotate admin credentials and prefer long unique passphrases through `/admin/account` or `npm run admin:create`.
+4. If future curation renames existing public slugs, design redirects or aliases before changing them.
 
 ## Log
+
+### 2026-12-15 — clean dua/azkar separation
+
+- Audited all 106 imported/curated dua rows against the 290 independent athkar using normalized exact matching, containment checks, token-similarity review, repetition counts, and editorial notes mentioning morning/evening/sleep/prayer usage.
+- Added `azkarRelocationTargets` plus the `hiddenInAzkar` editorial helper in `lib/import/editorial-curation.ts`. Twenty-eight entries are now explicit hidden duplicate audit records pointing to their canonical `athkar#...` representation instead of being published in both libraries.
+- Kept the boundary deliberate rather than destructive: independent general duas remain in `/duas` when they are not textually represented in `/azkar`, even when they share themes or a few common phrases. This avoids losing distinct long-form prophetic supplications merely because they overlap partially with an azkar passage.
+- Strengthened `validateImportedDuas` so relocation targets must exist, relocated rows must remain unpublished duplicate records with target references, and any published normalized exact/contained overlap with the azkar dataset fails validation. A negative in-memory validation check confirmed the guard fires correctly if a relocated row is republished.
+- Updated product copy so `/duas` explains the clean boundary and links to `/azkar`; empty occasion hubs now explain the same separation, and Arafah/Eid al-Adha deep-link directly to `/azkar/hajj`. Ruqyah/protection taxonomy descriptions no longer imply that fixed azkar live inside the normal dua library.
+- After separation the validated pipeline contains 106 total rows, 55 published independent duas (51 verified plus 4 transparently derived), 51 unpublished audit rows, 28 azkar relocations, 247 category relations, and 5 published occasion relations. Arafah, Eid al-Adha, and Friday intentionally have zero independent general-dua rows rather than padded duplicate content.
+- Re-ran `npm run content:validate`, `npm run lint`, `npm run typecheck`, and `npm run build` successfully. Reseeded Neon and re-ran `npm run db:verify-content`: 106 total, 55 published, 51 verified, 4 derived, 30 duplicate, no missing imported rows, no metadata issues, and no incorrectly published unverified rows.
+- Local production verification on port 3103 confirmed HTTP 200 for major routes, `/api/offline-content` with 55 published duas and zero duplicate/unpublished rows, zero search results for representative moved azkar formulas, noindex not-found behavior for moved detail slugs, correct separation copy, and working empty-occasion azkar links in the browser.
+- Pushed commit `2879977` and verified the live Vercel deployment: major routes and `/azkar` remained HTTP 200, `/api/offline-content` returned 55/12/7 with 51 verified and 4 derived entries, moved slugs were absent from the API and sitemap, representative azkar searches in `/duas` returned zero results, `/occasions/arafah` linked correctly into `/azkar/hajj`, the target azkar section rendered live, and `/duas` showed the updated count and explanatory separation copy without hydration errors.
 
 ### 2026-12-14 — service-worker update resilience and azkar accessibility polish
 
