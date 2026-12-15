@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { DuaMasonryGrid } from "@/components/duas/dua-masonry-grid";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
@@ -69,8 +69,10 @@ export default async function DuasPage({ searchParams }: DuasPageProps) {
       <PageHeader
         eyebrow="مكتبة الأدعية"
         title="تصفح الأدعية المنشورة"
-        description="ابحث في نص الدعاء أو رشّح النتائج حسب التصنيف والمناسبة ونوع الدعاء."
-      />
+        description="ابحث في الأدعية العامة أو رشّح النتائج حسب التصنيف والمناسبة ونوع الدعاء. أما الأذكار المقيدة بوقت أو هيئة فهي محفوظة في مكتبة الأذكار حتى لا يتكرر المحتوى."
+      >
+        <ButtonLink href="/azkar" variant="outline" size="sm">استعراض مكتبة الأذكار</ButtonLink>
+      </PageHeader>
 
       <form className="mb-8 grid gap-3 rounded-[var(--radius-card)] border border-sage-200 bg-white/75 p-4 shadow-sm md:grid-cols-[1.4fr_1fr_1fr_1fr_auto]" role="search">
         <label className="sr-only" htmlFor="dua-search">ابحث في الأدعية</label>

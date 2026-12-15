@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { azkarEntries, azkarGroups, validateAzkarContent } from "@/lib/import/azkar";
+import { azkarRelocationTargets } from "@/lib/import/editorial-curation";
 import { importedDuas, validateImportedDuas } from "@/lib/import/open-azkar";
 
 const errors = validateImportedDuas();
@@ -34,6 +35,7 @@ console.log(`Validated ${importedDuas.length} imported entries and ${azkarEntrie
   published: publishedCount,
   unpublished: importedDuas.length - publishedCount,
   occasionRelations: occasionRelationCount,
+  azkarRelocations: Object.keys(azkarRelocationTargets).length,
   azkar: {
     entries: azkarEntries.length,
     groups: azkarGroups.length,

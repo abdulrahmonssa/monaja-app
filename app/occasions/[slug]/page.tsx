@@ -24,6 +24,11 @@ function occasionPageHref(slug: string, page: number) {
   return page > 1 ? `/occasions/${slug}?page=${page}` : `/occasions/${slug}`;
 }
 
+const azkarLinksByOccasion: Record<string, { href: string; label: string }> = {
+  arafah: { href: "/azkar/hajj", label: "أذكار الحج ويوم عرفة" },
+  "eid-al-adha": { href: "/azkar/hajj", label: "أذكار الحج والعيد" },
+};
+
 export async function generateMetadata({ params }: OccasionDetailsPageProps): Promise<Metadata> {
   const { slug } = await params;
   const occasion = await getPublicOccasion(slug);
@@ -50,6 +55,7 @@ export default async function OccasionDetailsPage({ params, searchParams }: Occa
   const page = Math.max(1, Number.parseInt(firstValue(queryParams.page) ?? "1", 10) || 1);
   const duaPage = await listPublicDuas({ occasion: occasion.slug, page, pageSize: 12 });
   const timing = getOccasionTiming(occasion);
+  const azkarLink = azkarLinksByOccasion[occasion.slug] ?? { href: "/azkar", label: "مكتبة الأذكار" };
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6 lg:px-8">
@@ -88,7 +94,11 @@ export default async function OccasionDetailsPage({ params, searchParams }: Occa
           ) : null}
         </>
       ) : (
-        <EmptyState title="لا توجد أدعية مرتبطة بعد" description="ستظهر الأدعية هنا بعد ربطها بهذه المناسبة من لوحة التحكم." />
+        <EmptyState
+          title="لا توجد أدعية عامة مرتبطة هنا"
+          description="تُعرض الأذكار والصيغ المقيدة في مكتبة الأذكار حتى لا يتكرر المحتوى، وستظهر هنا الأدعية العامة المستقلة عند اعتمادها."
+          action={<ButtonLink href={azkarLink.href} variant="outline" size="sm">استعراض {azkarLink.label}</ButtonLink>}
+        />
       )}
     </div>
   );

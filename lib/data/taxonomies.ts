@@ -54,7 +54,7 @@ export const baseCategories: Array<Omit<CategorySummary, "duaCount">> = [
     id: "cat-ruqyah",
     name: "الرقية الشرعية",
     slug: "ruqyah",
-    description: "آيات وأدعية للرقية والحفظ مع تمييز الثابت من المستنبط.",
+    description: "أدعية مستقلة للرقية والحفظ مع تمييز الثابت من المستنبط؛ أما الآيات والأذكار المقيدة فهي في مكتبة الأذكار.",
     icon: "shield",
   },
   {
@@ -68,7 +68,7 @@ export const baseCategories: Array<Omit<CategorySummary, "duaCount">> = [
     id: "cat-protection",
     name: "الحفظ والاستعاذة",
     slug: "protection",
-    description: "أدعية وأذكار الاستعاذة والتحصين من الشرور.",
+    description: "أدعية الاستعاذة والتحصين من الشرور.",
     icon: "shield-check",
   },
   {

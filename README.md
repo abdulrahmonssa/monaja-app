@@ -44,7 +44,7 @@ The production deployment is currently available at `http://monaja.vercel.app/`.
 - Custom scrollbar, readable navigation states, and consistent pointer behavior.
 - Dynamic sitemap generated from current published content.
 - Dua detail pages pair the detailed source/reference with a compact reviewed-source check icon, editorial notes, occasions, and repetition guidance where applicable; full verification metadata remains available through the database and offline-content API.
-- 106 reviewed content entries in the import pipeline: 83 are published, while 23 weak, unestablished, duplicate, or non-independent-dua texts are retained internally but hidden from public library surfaces.
+- 106 reviewed content entries in the import pipeline: 55 independent duas are published, while 51 weak, unestablished, duplicate, azkar-relocated, or non-independent-dua texts are retained internally but hidden from public library surfaces.
 - Expanded taxonomy of 12 categories and 7 occasions with conservative, explicit occasion assignments.
 - Protected `/admin` dashboard with database-backed sessions, content statistics, editorial publication safeguards, CRUD for duas/categories/occasions, and an account-security screen for password rotation.
 
@@ -84,12 +84,14 @@ Every imported entry receives one of these statuses:
 
 Only `verified` and clearly labeled `derived` entries are published. Weak, unestablished, non-dua, and duplicate entries remain in the database/import audit trail but are excluded from public lists, details, sitemap data, and the offline snapshot.
 
+The dua and azkar libraries are deliberately separated. `azkarRelocationTargets` in `lib/import/editorial-curation.ts` records every audited dua-source entry whose text is already represented in the independent Azkar library. Those rows remain unpublished `duplicate` audit records with references to their canonical `athkar#...` entries. Validation also rejects any newly published dua whose normalized text exactly duplicates or is fully contained in an azkar entry. Independent general duas may remain in `/duas` when they are not textually represented in `/azkar`, even if they share a theme or a few common phrases.
+
 Current curated totals:
 
 - 106 total entries: 40 Quran, 64 Sunnah, 2 general.
-- 83 published entries: 78 verified plus 5 transparently derived.
-- 23 unpublished entries.
-- 12 categories, 7 occasions, 247 category relations, and 8 conservative occasion relations.
+- 55 published entries: 51 verified plus 4 transparently derived.
+- 51 unpublished entries, including 28 explicit azkar relocations.
+- 12 categories, 7 occasions, 247 category relations, and 5 conservative published occasion relations.
 
 Validation enforces the policy in `npm run content:validate`; `npm run db:verify-content` checks the live database for missing imported rows, incomplete metadata, or incorrectly published weak/unverified content.
 

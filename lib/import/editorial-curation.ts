@@ -82,15 +82,65 @@ function hiddenQuran(editorialNotes: string) {
 
 const notIndependentDua = "النص آية خبرية أو توجيهية أو جزء من سياق سردي وليس صيغة دعاء مستقلة، لذلك استُبعد من العرض العام حتى لا تُقدَّم المكتبة بوصفها أدعية غير دقيقة.";
 
+
+function hiddenInAzkar(type: DuaType, targetId: string, extra: Partial<EditorialOverride> = {}) {
+  const relocationNote = `هذا النص ممثل في مكتبة الأذكار المستقلة عند ${targetId}؛ لذلك أُخفي من مكتبة الأدعية العامة حتى لا يتكرر المحتوى نفسه في مكانين.`;
+  const priorNote = extra.editorialNotes?.trim();
+  const categorySlugs = extra.categorySlugs ?? [];
+  const categoriesWithDefault = type === "sunnah" && !categorySlugs.includes("prophetic") ? ["prophetic", ...categorySlugs] : categorySlugs;
+
+  return decision({
+    ...extra,
+    type,
+    published: false,
+    featured: false,
+    verificationStatus: "duplicate",
+    editorialNotes: priorNote ? `${priorNote} ${relocationNote}` : relocationNote,
+    categorySlugs: categoriesWithDefault.length ? categoriesWithDefault : type === "sunnah" ? ["prophetic"] : ["quranic"],
+    occasionSlugs: [],
+  });
+}
+
+export const azkarRelocationTargets: Record<string, string> = {
+  "ad3yah#2.1": "athkar#1.7",
+  "ad3yah#2.2": "athkar#28.3",
+  "ad3yah#2.4": "athkar#23.6",
+  "ad3yah#2.5": "athkar#35.2",
+  "ad3yah#2.6": "athkar#28.6",
+  "ad3yah#2.8": "athkar#4.9",
+  "ad3yah#2.16": "athkar#20.4",
+  "ad3yah#2.17": "athkar#23.7",
+  "ad3yah#2.19": "athkar#16.1",
+  "ad3yah#2.21": "athkar#28.8",
+  "ad3yah#2.22": "athkar#1.12",
+  "ad3yah#2.23": "athkar#1.13",
+  "ad3yah#2.25": "athkar#42.1",
+  "ad3yah#2.26": "athkar#1.10",
+  "ad3yah#2.29": "athkar#27.1",
+  "ad3yah#2.32": "athkar#28.7",
+  "ad3yah#3.2": "athkar#1.1",
+  "ad3yah#3.3": "athkar#1.2",
+  "ad3yah#3.4": "athkar#1.3",
+  "ad3yah#3.5": "athkar#1.4",
+  "ad3yah#3.6": "athkar#2.21",
+  "ad3yah#3.9": "athkar#130.1",
+  "ad3yah#3.10": "athkar#31.1",
+  "ad3yah#3.11": "athkar#1.14",
+  "ad3yah#1.4": "athkar#4.3",
+  "ad3yah#1.8": "athkar#5.4",
+  "curated#sleep-trust-01": "athkar#4.13",
+  "curated#arafah-01": "athkar#121.1",
+};
+
 export const editorialCuration: Record<string, EditorialOverride> = {
   "ad3yah#1.1": decision({ categorySlugs: ["quranic", "protection", "knowledge"] }),
   "ad3yah#1.2": decision({ categorySlugs: ["quranic"], occasionSlugs: ["ramadan", "eid-al-fitr"] }),
   "ad3yah#1.3": decision({ categorySlugs: ["quranic", "forgiveness"] }),
-  "ad3yah#1.4": decision({ categorySlugs: ["quranic", "forgiveness", "relief"] }),
+  "ad3yah#1.4": hiddenInAzkar("quran", "athkar#4.3", { categorySlugs: ["quranic", "forgiveness", "relief"] }),
   "ad3yah#1.5": decision({ categorySlugs: ["quranic", "guidance"] }),
   "ad3yah#1.6": decision({ categorySlugs: ["quranic", "forgiveness", "paradise"] }),
   "ad3yah#1.7": decision({ categorySlugs: ["quranic", "forgiveness", "relief"] }),
-  "ad3yah#1.8": decision({ categorySlugs: ["quranic", "forgiveness", "paradise"] }),
+  "ad3yah#1.8": hiddenInAzkar("quran", "athkar#5.4", { categorySlugs: ["quranic", "forgiveness", "paradise"] }),
   "ad3yah#1.9": decision({ categorySlugs: ["quranic", "forgiveness"] }),
   "ad3yah#1.10": decision({ categorySlugs: ["quranic", "protection"] }),
   "ad3yah#1.11": decision({ categorySlugs: ["quranic", "forgiveness", "knowledge"] }),
@@ -119,7 +169,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
   "ad3yah#1.34": hiddenQuran(notIndependentDua),
   "ad3yah#1.35": hiddenQuran(notIndependentDua),
 
-  "ad3yah#2.1": prophetic({
+  "ad3yah#2.1": hiddenInAzkar("sunnah", "athkar#1.7", {
     source: "صحيح البخاري",
     sourceReference: "٦٣٠٦",
     hadithGrade: "صحيح",
@@ -127,7 +177,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     editorialNotes: "سيد الاستغفار، وهو من أذكار الصباح والمساء.",
     categorySlugs: ["forgiveness"],
   }),
-  "ad3yah#2.2": prophetic({
+  "ad3yah#2.2": hiddenInAzkar("sunnah", "athkar#28.3", {
     source: "صحيح البخاري وصحيح مسلم",
     sourceReference: "البخاري ٨٣٤، مسلم ٢٧٠٥",
     hadithGrade: "صحيح",
@@ -141,7 +191,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     gradingAuthority: "صحيح البخاري",
     categorySlugs: ["forgiveness"],
   }),
-  "ad3yah#2.4": prophetic({
+  "ad3yah#2.4": hiddenInAzkar("sunnah", "athkar#23.6", {
     source: "صحيح مسلم",
     sourceReference: "٤٨٣",
     hadithGrade: "صحيح",
@@ -149,14 +199,14 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     editorialNotes: "ورد بصفته من دعاء النبي ﷺ في سجوده.",
     categorySlugs: ["forgiveness"],
   }),
-  "ad3yah#2.5": prophetic({
+  "ad3yah#2.5": hiddenInAzkar("sunnah", "athkar#35.2", {
     source: "صحيح البخاري",
     sourceReference: "٦٣٦٩",
     hadithGrade: "صحيح",
     gradingAuthority: "صحيح البخاري",
     categorySlugs: ["relief", "rizq", "protection"],
   }),
-  "ad3yah#2.6": prophetic({
+  "ad3yah#2.6": hiddenInAzkar("sunnah", "athkar#28.6", {
     source: "صحيح البخاري",
     sourceReference: "٦٣٦٥",
     hadithGrade: "صحيح",
@@ -170,7 +220,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     gradingAuthority: "صحيح البخاري",
     categorySlugs: ["forgiveness", "protection", "relief"],
   }),
-  "ad3yah#2.8": prophetic({
+  "ad3yah#2.8": hiddenInAzkar("sunnah", "athkar#4.9", {
     source: "صحيح مسلم",
     sourceReference: "٢٧١٣",
     hadithGrade: "صحيح",
@@ -227,7 +277,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     gradingAuthority: "صحيح مسلم",
     categorySlugs: ["guidance"],
   }),
-  "ad3yah#2.16": prophetic({
+  "ad3yah#2.16": hiddenInAzkar("sunnah", "athkar#20.4", {
     source: "صحيح مسلم",
     sourceReference: "٧٧٠",
     hadithGrade: "صحيح",
@@ -235,7 +285,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     editorialNotes: "من دعاء الاستفتاح.",
     categorySlugs: ["guidance"],
   }),
-  "ad3yah#2.17": prophetic({
+  "ad3yah#2.17": hiddenInAzkar("sunnah", "athkar#23.7", {
     source: "صحيح مسلم",
     sourceReference: "٤٨٦",
     hadithGrade: "صحيح",
@@ -249,7 +299,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     gradingAuthority: "متفق عليه",
     categorySlugs: ["relief", "protection"],
   }),
-  "ad3yah#2.19": prophetic({
+  "ad3yah#2.19": hiddenInAzkar("sunnah", "athkar#16.1", {
     source: "صحيح البخاري وصحيح مسلم",
     sourceReference: "البخاري ٦٣١٦، مسلم ٧٦٣",
     hadithGrade: "صحيح",
@@ -264,14 +314,14 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     gradingAuthority: "الألباني وشعيب الأرناؤوط",
     categorySlugs: ["paradise", "protection"],
   }),
-  "ad3yah#2.21": prophetic({
+  "ad3yah#2.21": hiddenInAzkar("sunnah", "athkar#28.8", {
     source: "سنن النسائي",
     sourceReference: "١٣٠٥",
     hadithGrade: "صحيح",
     gradingAuthority: "الألباني",
     categorySlugs: ["guidance", "paradise"],
   }),
-  "ad3yah#2.22": prophetic({
+  "ad3yah#2.22": hiddenInAzkar("sunnah", "athkar#1.12", {
     text: "اللَّهُمَّ إني أسألُكَ العفوَ والعافيةَ في الدنيا والآخرةِ، اللَّهُمَّ إني أسألُكَ العفوَ والعافيةَ في ديني ودنيايَ وأهلي ومالي، اللَّهُمَّ استرْ عوراتي وآمنْ روعاتي، واحفظني من بين يديَّ ومن خلفي وعن يميني وعن شمالي ومن فوقي، وأعوذُ بعظمتِكَ أن أُغتالَ من تحتي.",
     source: "سنن ابن ماجه",
     sourceReference: "٣٨٧١",
@@ -280,7 +330,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     editorialNotes: "من أذكار الصباح والمساء.",
     categorySlugs: ["forgiveness", "healing", "protection"],
   }),
-  "ad3yah#2.23": prophetic({
+  "ad3yah#2.23": hiddenInAzkar("sunnah", "athkar#1.13", {
     source: "جامع الترمذي",
     sourceReference: "٣٣٩٢",
     hadithGrade: "صحيح",
@@ -296,14 +346,14 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     editorialNotes: "اعتُمد اللفظ الثابت في طرق شداد بن أوس بدل الصيغة المركبة في المصدر المستورد التي جمعت زيادات من روايات مختلفة.",
     categorySlugs: ["guidance", "forgiveness", "knowledge"],
   }),
-  "ad3yah#2.25": prophetic({
+  "ad3yah#2.25": hiddenInAzkar("sunnah", "athkar#42.1", {
     source: "جامع الترمذي",
     sourceReference: "٣٥٦٣",
     hadithGrade: "حسن",
     gradingAuthority: "الترمذي",
     categorySlugs: ["rizq"],
   }),
-  "ad3yah#2.26": prophetic({
+  "ad3yah#2.26": hiddenInAzkar("sunnah", "athkar#1.10", {
     source: "سنن أبي داود",
     sourceReference: "٥٠٩٠",
     hadithGrade: "حسن",
@@ -324,7 +374,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     "اشتُهر هذا اللفظ الطويل في قصة أحد، لكن تخريجه محل نظر قوي؛ فقد خشي الذهبي كونه موضوعًا رغم ظاهر السند. استُبعد احتياطًا بدل تقديمه كدعاء نبوي.",
     { hadithGrade: "غير ثابت" },
   ),
-  "ad3yah#2.29": prophetic({
+  "ad3yah#2.29": hiddenInAzkar("sunnah", "athkar#27.1", {
     source: "صحيح البخاري وصحيح مسلم",
     sourceReference: "البخاري ٦٣٥٧، مسلم ٤٠٦",
     hadithGrade: "صحيح",
@@ -352,7 +402,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     editorialNotes: "الحديث يذكر الاستجارة من النار ثلاث مرات دون تقييدها بصلاة معينة؛ لذلك أعيدت الصياغة إلى لفظ مفرد قابل للتكرار، وهي تطبيق للحديث لا حرفية متن مستقل.",
     categorySlugs: ["paradise", "protection"],
   }),
-  "ad3yah#2.32": prophetic({
+  "ad3yah#2.32": hiddenInAzkar("sunnah", "athkar#28.7", {
     text: "اللَّهُمَّ إني أسألُكَ الجنةَ.",
     source: "جامع الترمذي",
     sourceReference: "٢٥٧٢",
@@ -523,11 +573,11 @@ export const editorialCuration: Record<string, EditorialOverride> = {
   }),
 
   "ad3yah#3.1": decision({ categorySlugs: ["ruqyah", "quranic", "protection", "guidance"] }),
-  "ad3yah#3.2": decision({ categorySlugs: ["ruqyah", "quranic", "protection"] }),
-  "ad3yah#3.3": decision({ categorySlugs: ["ruqyah", "quranic", "protection"], repeatCount: 3 }),
-  "ad3yah#3.4": decision({ categorySlugs: ["ruqyah", "quranic", "protection"], repeatCount: 3 }),
-  "ad3yah#3.5": decision({ categorySlugs: ["ruqyah", "quranic", "protection"], repeatCount: 3 }),
-  "ad3yah#3.6": prophetic({
+  "ad3yah#3.2": hiddenInAzkar("quran", "athkar#1.1", { categorySlugs: ["ruqyah", "quranic", "protection"] }),
+  "ad3yah#3.3": hiddenInAzkar("quran", "athkar#1.2", { categorySlugs: ["ruqyah", "quranic", "protection"], repeatCount: 3 }),
+  "ad3yah#3.4": hiddenInAzkar("quran", "athkar#1.3", { categorySlugs: ["ruqyah", "quranic", "protection"], repeatCount: 3 }),
+  "ad3yah#3.5": hiddenInAzkar("quran", "athkar#1.4", { categorySlugs: ["ruqyah", "quranic", "protection"], repeatCount: 3 }),
+  "ad3yah#3.6": hiddenInAzkar("sunnah", "athkar#2.21", {
     source: "صحيح مسلم",
     sourceReference: "٢٧٠٨",
     hadithGrade: "صحيح",
@@ -549,7 +599,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     "رواه أبو داود ٥٠٥٢، وتعارض فيه التصحيح والتضعيف؛ ضعفه الألباني والأرناؤوط وزبير علي زاي بينما حسنه بعض المتقدمين. استُبعد احتياطًا من الرقية لعدم استقرار ثبوته.",
     { hadithGrade: "مختلف فيه", source: "سنن أبي داود", sourceReference: "٥٠٥٢" },
   ),
-  "ad3yah#3.9": prophetic({
+  "ad3yah#3.9": hiddenInAzkar("sunnah", "athkar#130.1", {
     source: "مسند أحمد",
     sourceReference: "١٥٤٩٩",
     hadithGrade: "صحيح",
@@ -557,7 +607,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     editorialNotes: "ورد لرد كيد مردة الشياطين، وصحح إسناده الألباني وابن باز.",
     categorySlugs: ["ruqyah", "protection"],
   }),
-  "ad3yah#3.10": prophetic({
+  "ad3yah#3.10": hiddenInAzkar("sunnah", "athkar#31.1", {
     source: "جامع الترمذي وسنن أبي داود",
     sourceReference: "الترمذي ٣٥٢٨، أبو داود ٣٨٩٣",
     hadithGrade: "حسن",
@@ -565,7 +615,7 @@ export const editorialCuration: Record<string, EditorialOverride> = {
     editorialNotes: "في سنده كلام، لكن تقوى بالشواهد؛ لذلك لم يُحكم له بالصحيح المطلق.",
     categorySlugs: ["ruqyah", "protection"],
   }),
-  "ad3yah#3.11": prophetic({
+  "ad3yah#3.11": hiddenInAzkar("sunnah", "athkar#1.14", {
     text: "بسمِ اللهِ الذي لا يَضُرُّ مع اسمِهِ شيءٌ في الأرضِ ولا في السماءِ وهو السميعُ العليمُ.",
     source: "سنن أبي داود وجامع الترمذي وسنن ابن ماجه",
     sourceReference: "أبو داود ٥٠٨٨، الترمذي ٣٣٨٨، ابن ماجه ٣٨٦٩",
@@ -628,12 +678,12 @@ export const editorialAdditions: EditorialAddition[] = [
     source: "صحيح البخاري وصحيح مسلم",
     sourceReference: "البخاري ٢٤٧، مسلم ٢٧١٠",
     repeatCount: 1,
-    published: true,
+    published: false,
     featured: false,
-    verificationStatus: "verified",
+    verificationStatus: "duplicate",
     hadithGrade: "صحيح",
     gradingAuthority: "متفق عليه",
-    editorialNotes: "فُصل عن الدعاء السابق بعد أن كانا مدموجين في نص واحد؛ وهو من أذكار النوم.",
+    editorialNotes: "فُصل عن الدعاء السابق بعد أن كانا مدموجين في نص واحد؛ وهو من أذكار النوم. هذا النص ممثل في مكتبة الأذكار المستقلة عند athkar#4.13؛ لذلك أُخفي من مكتبة الأدعية العامة حتى لا يتكرر المحتوى نفسه في مكانين.",
     categorySlugs: ["prophetic", "guidance", "protection"],
     occasionSlugs: [],
     sourceFile: "editorial",
@@ -664,14 +714,14 @@ export const editorialAdditions: EditorialAddition[] = [
     source: "جامع الترمذي",
     sourceReference: "٣٥٨٥",
     repeatCount: 1,
-    published: true,
+    published: false,
     featured: false,
-    verificationStatus: "verified",
+    verificationStatus: "duplicate",
     hadithGrade: "حسن",
     gradingAuthority: "الألباني",
-    editorialNotes: "أضيف لأنه خير ما قيل في يوم عرفة في الحديث الحسن، وهو أصل إنشاء محور مناسبات ذي الحجة.",
+    editorialNotes: "أضيف لأنه خير ما قيل في يوم عرفة في الحديث الحسن، وهو أصل إنشاء محور مناسبات ذي الحجة. هذا النص ممثل في مكتبة الأذكار المستقلة عند athkar#121.1؛ لذلك أُخفي من مكتبة الأدعية العامة حتى لا يتكرر المحتوى نفسه في مكانين.",
     categorySlugs: ["prophetic", "guidance"],
-    occasionSlugs: ["arafah", "eid-al-adha"],
+    occasionSlugs: [],
     sourceFile: "editorial",
   },
 ];

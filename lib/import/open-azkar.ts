@@ -3,7 +3,8 @@ import sunnahEntries from "@/data/open-azkar/3_sunnah_ad3yah.json";
 import ruqyahEntries from "@/data/open-azkar/4_ruqiya.json";
 import { baseCategories, baseOccasions } from "@/lib/data/taxonomies";
 import type { DuaType, VerificationStatus } from "@/lib/types";
-import { editorialAdditions, editorialCuration } from "@/lib/import/editorial-curation";
+import { azkarEntries } from "@/lib/import/azkar";
+import { azkarRelocationTargets, editorialAdditions, editorialCuration } from "@/lib/import/editorial-curation";
 
 interface RawDuaEntry {
   id: string;
@@ -45,6 +46,13 @@ export function normalizeArabicForMatch(value: string) {
     .replace(/[أإآٱ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/ة/g, "ه");
+}
+
+function normalizeSeparationText(value: string) {
+  return normalizeArabicForMatch(value)
+    .replace(/[^\p{Script=Arabic}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function parseInfo(info: string) {
@@ -143,6 +151,25 @@ export function validateImportedDuas(entries: ImportedDuaEntry[] = importedDuas)
   );
   const categorySlugs = new Set(baseCategories.map((entry) => entry.slug));
   const occasionSlugs = new Set(baseOccasions.map((entry) => entry.slug));
+  const azkarIds = new Set(azkarEntries.map((entry) => entry.id));
+  const normalizedAzkarEntries = azkarEntries.map((entry) => ({ id: entry.id, text: normalizeSeparationText(entry.text) }));
+
+  for (const [externalId, targetId] of Object.entries(azkarRelocationTargets)) {
+    const entry = entries.find((item) => item.externalId === externalId);
+
+    if (!azkarIds.has(targetId)) {
+      errors.push(`${externalId}: azkar relocation target ${targetId} does not exist`);
+    }
+
+    if (!entry) {
+      errors.push(`${externalId}: azkar relocation does not match an imported entry`);
+      continue;
+    }
+
+    if (entry.published) errors.push(`${externalId}: azkar-relocated entry must remain unpublished`);
+    if (entry.verificationStatus !== "duplicate") errors.push(`${externalId}: azkar-relocated entry must use duplicate status`);
+    if (!entry.editorialNotes?.includes(targetId)) errors.push(`${externalId}: azkar relocation note must reference ${targetId}`);
+  }
 
   for (const externalId of rawExternalIds) {
     if (!editorialCuration[externalId]) {
@@ -166,6 +193,18 @@ export function validateImportedDuas(entries: ImportedDuaEntry[] = importedDuas)
     if (entry.verificationStatus === "unverified") errors.push(`${entry.externalId}: unverified editorial status`);
     if (entry.repeatCount < 1 || entry.repeatCount > 10) errors.push(`${entry.externalId}: repeat count must be between 1 and 10`);
     if (entry.featured && !entry.published) errors.push(`${entry.externalId}: featured entry is not published`);
+
+    if (entry.published) {
+      const normalizedText = normalizeSeparationText(entry.text);
+      const duplicatedAzkar = normalizedAzkarEntries.find((azkarEntry) =>
+        normalizedText === azkarEntry.text ||
+        (normalizedText.length >= 20 && azkarEntry.text.includes(normalizedText)) ||
+        (azkarEntry.text.length >= 40 && normalizedText.includes(azkarEntry.text)),
+      );
+      if (duplicatedAzkar) {
+        errors.push(`${entry.externalId}: published dua duplicates or is contained in ${duplicatedAzkar.id} in the independent Azkar library`);
+      }
+    }
 
     for (const slug of entry.categorySlugs) {
       if (!categorySlugs.has(slug)) errors.push(`${entry.externalId}: unknown category slug ${slug}`);

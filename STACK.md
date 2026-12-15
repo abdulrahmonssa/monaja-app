@@ -55,7 +55,8 @@
 - Seed/upsert script: `server/db/seed.ts`
 - Verification metadata stored in PostgreSQL: `verification_status`, `hadith_grade`, `grading_authority`, and `editorial_notes`
 - Publication policy: only `verified` entries and explicitly labeled `derived` entries are public; `weak`, `unestablished`, `not_dua`, and `duplicate` entries remain unpublished audit records
-- Current curated shape: 106 entries, 83 published, 23 unpublished, 12 categories, 7 occasions
+- Dua/azkar separation is explicit: `azkarRelocationTargets` maps relocated source rows to canonical `athkar#...` entries, relocated rows stay unpublished as `duplicate` audit records, and validation rejects published normalized exact/contained textual overlap with the independent azkar dataset
+- Current curated shape: 106 entries, 55 published, 51 unpublished, 28 azkar relocations, 12 categories, 7 occasions
 - Upstream license: CC0 1.0; periodic qualified editorial review remains appropriate even though the first script-enforced curation pass is complete
 
 ## Browser-side image generation
