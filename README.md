@@ -31,10 +31,10 @@ The production deployment is currently available at `http://monaja.vercel.app/`.
 - `/favorites` using browser `localStorage` only; no accounts are required.
 - Image generator at `/create` with:
   - custom Arabic text or a selected dua,
-  - predefined WebP backgrounds,
+  - 12 predefined WebP backgrounds in a horizontally scrollable picker,
   - user-uploaded device images,
   - solid colors,
-  - custom two-color gradients,
+  - 12 curated gradient presets plus custom two-color gradients in a horizontally scrollable picker,
   - `1080×1080`, `1080×1350`, and `1080×1920` sizes,
   - Amiri, Noto Naskh Arabic, and Cairo fonts,
   - text size, color, and alignment controls,

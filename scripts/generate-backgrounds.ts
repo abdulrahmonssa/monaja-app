@@ -29,6 +29,54 @@ const themes = {
     accent: "#d4b66b",
     glow: "#2f6860",
   },
+  sand: {
+    start: "#fbf3e4",
+    end: "#e2cca6",
+    accent: "#a9854f",
+    glow: "#fffdf4",
+  },
+  olive: {
+    start: "#eef0df",
+    end: "#adb37e",
+    accent: "#626340",
+    glow: "#fbfcf0",
+  },
+  rose: {
+    start: "#f8ece8",
+    end: "#d1a49c",
+    accent: "#95635c",
+    glow: "#fff8f5",
+  },
+  sky: {
+    start: "#e8f1f4",
+    end: "#9ebfcb",
+    accent: "#527080",
+    glow: "#f8fcff",
+  },
+  mint: {
+    start: "#e8f4ed",
+    end: "#9fc8b4",
+    accent: "#4d7563",
+    glow: "#f7fffb",
+  },
+  amber: {
+    start: "#f9e8c8",
+    end: "#d09a52",
+    accent: "#835c2b",
+    glow: "#fff8e9",
+  },
+  dawn: {
+    start: "#e9eaf5",
+    end: "#a2a8ca",
+    accent: "#626795",
+    glow: "#fbfaff",
+  },
+  night: {
+    start: "#223145",
+    end: "#101c2b",
+    accent: "#a9bed0",
+    glow: "#35526e",
+  },
 } as const;
 
 const sizes = {

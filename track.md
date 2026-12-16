@@ -26,6 +26,7 @@ Completed:
 - The home page, main/footer navigation, manifest shortcut, sitemap, offline fallback copy, and service-worker prefetch list include Azkar. All 13 azkar group routes are explicit offline prefetch targets. Service-worker installation is now small/time-bounded, cache writes are detached from the response path, and background warm-up/prefetch work has hard time budgets so slow network/database/storage work cannot trap installation or indefinitely delay update activation.
 - PWA/offline support, prayer-times card, image generator, local favorites, masonry layouts, Oxlint, and the Munajat brand remain implemented as documented in the log below.
 - Form controls rely on the inherited charcoal foreground; placeholder utilities are the only text-color declarations on those controls, avoiding redundant Tailwind color-conflict diagnostics without changing the visual design.
+- `/create` now includes 12 generated WebP background themes and 12 curated gradient presets. Image/gradient pickers use constrained horizontal scrolling rather than expanding the editor vertically, and dark themes/presets apply readable light text defaults while remaining customizable.
 
 Verification completed:
 
@@ -54,6 +55,17 @@ Verification completed:
 4. If future curation renames existing public slugs, design redirects or aliases before changing them.
 
 ## Log
+
+### 2026-12-16 — expanded image backgrounds and horizontal pickers
+
+- Extended `scripts/generate-backgrounds.ts` from 4 to 12 generated themes: the original beige/green/lavender/ramadan set plus sand, olive, rose, sky, mint, amber, dawn, and night. Regenerated all 48 WebP files across thumbnail, square, portrait, and story dimensions; total `public/backgrounds` size remains under 1 MB.
+- Registered the eight new themes in `lib/data/backgrounds.ts` and added all generated asset paths to `public/sw.js`. The service-worker cache namespace is now `2026-12-16-backgrounds-v1`, so installed apps receive the updated offline asset set through the normal update flow.
+- Expanded `/create` gradient presets from 4 to 12 curated options, including dark night/horizon treatments. Applying a preset now also applies its recommended readable text color, while the manual color picker remains available. Selecting the generated night background likewise defaults to cream text.
+- Converted the predefined-image picker and gradient-preset picker from vertical grids into fixed-width horizontal snap-scroll rows with Arabic «اسحب أفقيًا» hints. This prevents the expanded option lists from making the editor significantly longer on mobile or desktop.
+- Added `min-w-0` to the editor card and `w-max` to picker tracks after browser measurement exposed a grid min-content issue: without it, the 12-item row expanded the whole card to 1,668 px instead of scrolling. Final measurements at an 806 px viewport were 698 px visible width versus 1,668 px scroll width for images, 666 px versus 1,624 px for gradients, and no page-level horizontal overflow.
+- Browser verification on the local production server confirmed all 12 background buttons render, horizontal scrolling reaches the final «ليل عميق» option, selecting it updates the preview to `/backgrounds/night/square.webp` and cream text, horizontal scrolling reaches the final gradient presets, selecting «ليل وأفق» applies the dark gradient plus cream text, and selected gradient state is exposed with `aria-pressed`.
+- Verified generated dimensions with Pillow for all 12 themes and all four sizes, confirmed every metadata asset exists and is included in the service-worker list, and passed `npm run lint`, `npm run typecheck`, `node --check public/sw.js`, `npm run content:validate`, and `npm run build`.
+- Updated README/STACK feature documentation for the 12 themes, 12 gradient presets, and horizontal picker behavior.
 
 ### 2026-12-15 — Tailwind form-control color cleanup
 

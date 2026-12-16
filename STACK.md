@@ -65,6 +65,7 @@
 - Final PNG rendering happens fully in the browser
 - Supported dimensions: 1080×1080, 1080×1350, 1080×1920
 - Background modes: predefined WebP images, user-uploaded device images, solid colors, and user-configured two-color gradients
+- 12 predefined themes and 12 curated gradient presets are presented in horizontally scrollable pickers so expanded choices do not lengthen the editor vertically
 - Background assets are local static files under `public/backgrounds/`
 - sharp `0.35.6` is a development-only asset generation dependency
 - Background generation script: `scripts/generate-backgrounds.ts`

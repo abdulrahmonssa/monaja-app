@@ -1,4 +1,4 @@
-const CACHE_VERSION = "2026-12-14-azkar-v7";
+const CACHE_VERSION = "2026-12-16-backgrounds-v1";
 const STATIC_CACHE = `munajat-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `munajat-pages-${CACHE_VERSION}`;
 const DATA_CACHE = `munajat-data-${CACHE_VERSION}`;
@@ -46,6 +46,38 @@ const BACKGROUND_ASSETS = [
   "/backgrounds/ramadan/square.webp",
   "/backgrounds/ramadan/portrait.webp",
   "/backgrounds/ramadan/story.webp",
+  "/backgrounds/sand/thumbnail.webp",
+  "/backgrounds/sand/square.webp",
+  "/backgrounds/sand/portrait.webp",
+  "/backgrounds/sand/story.webp",
+  "/backgrounds/olive/thumbnail.webp",
+  "/backgrounds/olive/square.webp",
+  "/backgrounds/olive/portrait.webp",
+  "/backgrounds/olive/story.webp",
+  "/backgrounds/rose/thumbnail.webp",
+  "/backgrounds/rose/square.webp",
+  "/backgrounds/rose/portrait.webp",
+  "/backgrounds/rose/story.webp",
+  "/backgrounds/sky/thumbnail.webp",
+  "/backgrounds/sky/square.webp",
+  "/backgrounds/sky/portrait.webp",
+  "/backgrounds/sky/story.webp",
+  "/backgrounds/mint/thumbnail.webp",
+  "/backgrounds/mint/square.webp",
+  "/backgrounds/mint/portrait.webp",
+  "/backgrounds/mint/story.webp",
+  "/backgrounds/amber/thumbnail.webp",
+  "/backgrounds/amber/square.webp",
+  "/backgrounds/amber/portrait.webp",
+  "/backgrounds/amber/story.webp",
+  "/backgrounds/dawn/thumbnail.webp",
+  "/backgrounds/dawn/square.webp",
+  "/backgrounds/dawn/portrait.webp",
+  "/backgrounds/dawn/story.webp",
+  "/backgrounds/night/thumbnail.webp",
+  "/backgrounds/night/square.webp",
+  "/backgrounds/night/portrait.webp",
+  "/backgrounds/night/story.webp",
 ];
 const STATIC_ASSETS = BOOTSTRAP_ASSETS.concat(BACKGROUND_ASSETS);
 

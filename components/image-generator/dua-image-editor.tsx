@@ -44,14 +44,22 @@ const backgroundModeOptions: Array<{ value: BackgroundMode; label: string; descr
 const textColors = ["#242321", "#fbf6ea", "#4b5d45", "#6f624f", "#6d5b8e"];
 const solidColors = ["#f8f2e7", "#eee4d2", "#e8eee4", "#e9e4f0", "#173f39", "#242321"];
 const gradientPresets = [
-  { name: "رمل ومريمية", start: "#f7edda", end: "#b7c9ad", angle: 135 },
-  { name: "سكون أخضر", start: "#e8eee4", end: "#8fa783", angle: 145 },
-  { name: "لافندر هادئ", start: "#f2edf7", end: "#ad9cc5", angle: 135 },
-  { name: "ليل رمضاني", start: "#23554e", end: "#102e2a", angle: 150 },
+  { name: "رمل ومريمية", start: "#f7edda", end: "#b7c9ad", angle: 135, textColor: "#242321" },
+  { name: "سكون أخضر", start: "#e8eee4", end: "#8fa783", angle: 145, textColor: "#242321" },
+  { name: "لافندر هادئ", start: "#f2edf7", end: "#ad9cc5", angle: 135, textColor: "#242321" },
+  { name: "ليل رمضاني", start: "#23554e", end: "#102e2a", angle: 150, textColor: "#fbf6ea" },
+  { name: "وردة الفجر", start: "#f9ebe7", end: "#c99397", angle: 140, textColor: "#242321" },
+  { name: "سماء صافية", start: "#e8f1f4", end: "#87aebe", angle: 135, textColor: "#242321" },
+  { name: "نعناع ورمال", start: "#eef7ef", end: "#d7c39b", angle: 150, textColor: "#242321" },
+  { name: "كهرمان هادئ", start: "#fff1cf", end: "#d9a85f", angle: 145, textColor: "#242321" },
+  { name: "ليل وأفق", start: "#2e4257", end: "#111c2b", angle: 160, textColor: "#fbf6ea" },
+  { name: "زيتون هادئ", start: "#f0f1df", end: "#a8ad73", angle: 135, textColor: "#242321" },
+  { name: "غروب دافئ", start: "#f7dcc7", end: "#bd7e73", angle: 145, textColor: "#242321" },
+  { name: "فجر بنفسجي", start: "#eceaf7", end: "#9da3ca", angle: 150, textColor: "#242321" },
 ];
 
 function defaultColorForBackground(id: string) {
-  return id.startsWith("ramadan") ? "#fbf6ea" : "#242321";
+  return id.startsWith("ramadan") || id.startsWith("night") ? "#fbf6ea" : "#242321";
 }
 
 async function waitForImages(root: HTMLElement) {
@@ -158,6 +166,7 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
     setGradientStart(preset.start);
     setGradientEnd(preset.end);
     setGradientAngle(preset.angle);
+    setTextColor(preset.textColor);
   }
 
   function imageFileName() {
@@ -236,7 +245,7 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
 
   return (
     <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-      <Card className="space-y-6">
+      <Card className="min-w-0 space-y-6">
         <div className="space-y-2">
           <label htmlFor="custom-dua" className="font-bold text-charcoal-900">نص الدعاء</label>
           <textarea
@@ -264,24 +273,29 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
 
         {backgroundMode === "image" ? (
           <div className="space-y-3">
-            <p className="font-bold text-charcoal-900">الخلفية الجاهزة</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-bold text-charcoal-900">الخلفية الجاهزة</p>
+              <p className="text-xs font-semibold text-charcoal-600">اسحب أفقيًا لعرض كل الخلفيات</p>
+            </div>
             {backgrounds.length ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {backgrounds.map((background) => (
-                  <button
-                    key={background.id}
-                    type="button"
-                    onClick={() => selectBackground(background)}
-                    className={cn(
-                      "overflow-hidden rounded-2xl border-2 text-right transition focus-visible:outline-2 focus-visible:outline-offset-2",
-                      background.id === backgroundId ? "border-sage-600" : "border-transparent opacity-80 hover:opacity-100",
-                    )}
-                    aria-pressed={background.id === backgroundId}
-                  >
-                    <Image src={background.thumbnail} alt="" width={160} height={160} className="aspect-square w-full object-cover" />
-                    <span className="block bg-white/90 px-2 py-1.5 text-xs font-semibold text-charcoal-800">{background.name}</span>
-                  </button>
-                ))}
+              <div className="snap-x overflow-x-auto pb-2" role="group" aria-label="قائمة الخلفيات الجاهزة">
+                <div className="flex w-max gap-3">
+                  {backgrounds.map((background) => (
+                    <button
+                      key={background.id}
+                      type="button"
+                      onClick={() => selectBackground(background)}
+                      className={cn(
+                        "w-28 shrink-0 snap-start overflow-hidden rounded-2xl border-2 text-right transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-32",
+                        background.id === backgroundId ? "border-sage-600" : "border-transparent opacity-80 hover:opacity-100",
+                      )}
+                      aria-pressed={background.id === backgroundId}
+                    >
+                      <Image src={background.thumbnail} alt="" width={160} height={160} className="aspect-square w-full object-cover" />
+                      <span className="block truncate bg-white/90 px-2 py-1.5 text-xs font-semibold text-charcoal-800">{background.name}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
               <p className="rounded-2xl bg-cream-100 px-4 py-3 text-sm text-charcoal-600">لا توجد خلفيات جاهزة حاليًا. يمكنك استخدام لون أو تدرج بدلًا منها.</p>
@@ -359,7 +373,10 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-bold text-charcoal-900">تدرجات مقترحة</p>
+                <div>
+                  <p className="text-sm font-bold text-charcoal-900">تدرجات مقترحة</p>
+                  <p className="mt-0.5 text-xs font-semibold text-charcoal-600">اسحب أفقيًا لعرض كل التدرجات</p>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
@@ -372,18 +389,27 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
                   عكس اللونين
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {gradientPresets.map((preset) => (
-                  <button
-                    key={preset.name}
-                    type="button"
-                    onClick={() => applyGradientPreset(preset)}
-                    className="overflow-hidden rounded-2xl border border-white/80 text-right shadow-sm transition hover:-translate-y-0.5"
-                  >
-                    <span className="block h-14" style={{ background: `linear-gradient(${preset.angle}deg, ${preset.start}, ${preset.end})` }} />
-                    <span className="block bg-white/90 px-2 py-1.5 text-xs font-semibold text-charcoal-800">{preset.name}</span>
-                  </button>
-                ))}
+              <div className="snap-x overflow-x-auto pb-2" role="group" aria-label="قائمة التدرجات المقترحة">
+                <div className="flex w-max gap-2">
+                  {gradientPresets.map((preset) => {
+                    const isSelected = gradientStart === preset.start && gradientEnd === preset.end && gradientAngle === preset.angle;
+                    return (
+                      <button
+                        key={preset.name}
+                        type="button"
+                        onClick={() => applyGradientPreset(preset)}
+                        className={cn(
+                          "w-32 shrink-0 snap-start overflow-hidden rounded-2xl border text-right shadow-sm transition hover:-translate-y-0.5",
+                          isSelected ? "border-sage-600" : "border-white/80",
+                        )}
+                        aria-pressed={isSelected}
+                      >
+                        <span className="block h-16" style={{ background: `linear-gradient(${preset.angle}deg, ${preset.start}, ${preset.end})` }} />
+                        <span className="block truncate bg-white/90 px-2 py-1.5 text-xs font-semibold text-charcoal-800">{preset.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
