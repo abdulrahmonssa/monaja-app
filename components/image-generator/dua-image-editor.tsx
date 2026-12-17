@@ -312,7 +312,7 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
               type="file"
               accept="image/*"
               onChange={(event) => handleImageUpload(event.target.files?.[0])}
-              className="w-full rounded-2xl border border-dashed border-sage-300 bg-white/70 px-4 py-3 text-sm text-charcoal-700 file:ml-4 file:rounded-full file:border-0 file:bg-sage-600 file:px-4 file:py-2 file:font-semibold file:text-cream-50"
+              className="file-input-control w-full rounded-2xl border border-dashed border-sage-300 bg-white/70 px-4 py-3 text-sm text-charcoal-700"
             />
             {uploadedImage ? (
               <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/70 px-3 py-2 text-sm text-charcoal-700">
@@ -525,7 +525,7 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
           معاينة مباشرة — {selectedDimension.label} {selectedDimension.width}×{selectedDimension.height}
         </div>
 
-        <div className="mx-auto w-full max-w-[620px] overflow-hidden rounded-[1.7rem] border border-sage-200 bg-white/60 p-3 shadow-soft">
+        <div className="mx-auto w-full max-w-155 overflow-hidden rounded-[1.7rem] border border-sage-200 bg-white/60 p-3 shadow-soft">
           <div ref={previewFrameRef} className="relative w-full overflow-hidden" style={{ height: `${previewHeight}px` }}>
             <div
               ref={previewRef}
@@ -556,7 +556,7 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
 
               <div className="absolute inset-0 flex items-center justify-center" style={{ padding: "9%" }}>
                 <p
-                  className={cn("max-h-full max-w-full overflow-hidden whitespace-pre-line break-words", selectedFont.className)}
+                  className={cn("max-h-full max-w-full overflow-hidden whitespace-pre-line wrap-break-word", selectedFont.className)}
                   style={{
                     color: textColor,
                     fontSize: `${fontSize}px`,
@@ -581,7 +581,7 @@ export function DuaImageEditor({ initialText, backgrounds }: DuaImageEditorProps
           </div>
         </div>
 
-        <div className="mx-auto mt-4 w-full max-w-[620px] space-y-3">
+        <div className="mx-auto mt-4 w-full max-w-155 space-y-3">
           <div className="flex flex-wrap justify-center gap-3">
             <Button type="button" onClick={downloadImage} disabled={!text.trim() || isExporting || isSharing} size="lg">
               <Download className="size-5" aria-hidden="true" />

@@ -56,6 +56,13 @@ Verification completed:
 
 ## Log
 
+### 2026-12-16 — file-input pseudo-element conflict cleanup
+
+- Resolved the `/create` upload-input Tailwind conflict warnings by moving `::file-selector-button` styling into the semantic `.file-input-control` component class in `app/globals.css`. The pseudo-element is not the same box as the input itself, but the IDE conflict analyzer cannot model that distinction cleanly when base utilities and `file:` utilities appear in one class list.
+- Preserved the same visual design: sage pill button, cream label, zero pseudo-element border, 16 px logical inline spacing, and inherited font family. The outer input keeps its own dashed border and `rounded-2xl` shell.
+- Preserved the user's concurrent Tailwind shorthand cleanup in the image-preview sizing and text wrapping classes.
+- Verified generated production CSS contains `.file-input-control::file-selector-button`, browser computed styles match the previous design, and `npm run lint`, `npm run typecheck`, and `npm run build` pass.
+
 ### 2026-12-16 — expanded image backgrounds and horizontal pickers
 
 - Extended `scripts/generate-backgrounds.ts` from 4 to 12 generated themes: the original beige/green/lavender/ramadan set plus sand, olive, rose, sky, mint, amber, dawn, and night. Regenerated all 48 WebP files across thumbnail, square, portrait, and story dimensions; total `public/backgrounds` size remains under 1 MB.
